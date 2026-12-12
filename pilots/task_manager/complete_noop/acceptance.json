@@ -1,0 +1,440 @@
+{
+  "status": "fixed_independent_expectations_not_execution_authority",
+  "function": "complete_task",
+  "parameters": [
+    "path",
+    "task_id"
+  ],
+  "requirements": {
+    "R1": "Only selected matching block changes; preserve all outside bytes and read-only files",
+    "R2": "Already completed True without save or byte changes",
+    "R3": "Pending task only completed=True, full-list persistence before True",
+    "R4": "Original save failure propagates, no success return or disk changes",
+    "R5": "All other fields/tasks/order and missing/empty behavior preserved",
+    "R6": "Existing rename behavior/source preserved"
+  },
+  "cases": [
+    {
+      "id": "pending_preserves_all_fields",
+      "initial_storage_utf8": "[{\"id\":\"t3\",\"title\":\"Still pending\",\"completed\":false},{\"id\":\"t1\",\"title\":\" Café 東京 \",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Already done\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "t1"
+          ],
+          "expected_return_code": 0,
+          "expected_stdout": "Completed: t1\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": true,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "already_completed_preserves_bytes",
+      "initial_storage_utf8": "[{\"id\":\"t3\",\"title\":\"Still pending\",\"completed\":false},{\"id\":\"t1\",\"title\":\" Café 東京 \",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Already done\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "t2"
+          ],
+          "expected_return_code": 0,
+          "expected_stdout": "Completed: t2\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "repeated_complete",
+      "initial_storage_utf8": "[{\"id\":\"t3\",\"title\":\"Still pending\",\"completed\":false},{\"id\":\"t1\",\"title\":\" Café 東京 \",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Already done\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "t1"
+          ],
+          "expected_return_code": 0,
+          "expected_stdout": "Completed: t1\n",
+          "expected_stderr": ""
+        },
+        {
+          "args": [
+            "complete",
+            "t1"
+          ],
+          "expected_return_code": 0,
+          "expected_stdout": "Completed: t1\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": true,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "missing_id",
+      "initial_storage_utf8": "[{\"id\":\"t3\",\"title\":\"Still pending\",\"completed\":false},{\"id\":\"t1\",\"title\":\" Café 東京 \",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Already done\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "absent"
+          ],
+          "expected_return_code": 1,
+          "expected_stdout": "Task not found: absent\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "missing_file",
+      "initial_storage_utf8": null,
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "t1"
+          ],
+          "expected_return_code": 1,
+          "expected_stdout": "Task not found: t1\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": null,
+      "expected_storage_exists": false,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "empty_storage",
+      "initial_storage_utf8": " [ ] \n\n",
+      "calls": [
+        {
+          "args": [
+            "complete",
+            "t1"
+          ],
+          "expected_return_code": 1,
+          "expected_stdout": "Task not found: t1\n",
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "rename_regression",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            "  Updated  "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "Updated",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    }
+  ],
+  "required_api_checks": [
+    {
+      "id": "pending_save_failure",
+      "initial_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "task_id": "t1",
+      "controlled_save_failure": {
+        "type": "OSError",
+        "message": "controlled save failure"
+      },
+      "expected_return": null,
+      "expected_exception_type": "OSError",
+      "expected_exception_message": "controlled save failure",
+      "expected_save_calls": 1,
+      "expected_persisted_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "completed_must_not_save",
+      "initial_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "task_id": "t2",
+      "controlled_save_failure": {
+        "type": "OSError",
+        "message": "controlled save failure"
+      },
+      "expected_return": true,
+      "expected_exception_type": null,
+      "expected_exception_message": null,
+      "expected_save_calls": 0,
+      "expected_persisted_json": [
+        {
+          "id": "t3",
+          "title": "Still pending",
+          "completed": false
+        },
+        {
+          "id": "t1",
+          "title": " Café 東京 ",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Already done",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rename_regression_source_sha256": "67e2d57cee02b13d6880381ce919258a417812cb4043e790899b7ea68f06f946",
+  "scope_if_later_supported": {
+    "cli_jobs": 7,
+    "cli_calls": 8,
+    "api_jobs": 2,
+    "api_calls": 2
+  },
+  "execution_authorized": false,
+  "note": "No cases run; actual job/profile support needs separate review after a useful preserved candidate. No-op behavior is a new enhancement, not a retroactive failure of previous completion requirements."
+}

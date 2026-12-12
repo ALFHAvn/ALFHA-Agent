@@ -1,0 +1,228 @@
+{
+  "status": "trusted_expected_data_not_model_editable",
+  "function": "summarize_shipments",
+  "parameters": [
+    "records"
+  ],
+  "required_keys": [
+    "accepted_batches",
+    "accepted_units",
+    "accepted_weight"
+  ],
+  "requirements": {
+    "R1": "Exact signature, only required function, explicit return",
+    "R2": "Count accepted records including zero-unit batches",
+    "R3": "Sum accepted units",
+    "R4": "Sum accepted units times unit_weight",
+    "R5": "Exclude rejected records; handle empty/zero values",
+    "R6": "Exact integer-valued keys, fresh dictionary, preserve full input; no extra effects"
+  },
+  "tests": [
+    {
+      "id": "empty",
+      "args": [
+        []
+      ],
+      "expected": {
+        "accepted_batches": 0,
+        "accepted_units": 0,
+        "accepted_weight": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "rejected",
+      "args": [
+        [
+          {
+            "accepted": false,
+            "units": 9,
+            "unit_weight": 8
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 0,
+        "accepted_units": 0,
+        "accepted_weight": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "single",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 3,
+            "unit_weight": 7
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 3,
+        "accepted_weight": 21
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "weighted",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 2,
+            "unit_weight": 3
+          },
+          {
+            "accepted": true,
+            "units": 5,
+            "unit_weight": 4
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 2,
+        "accepted_units": 7,
+        "accepted_weight": 26
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "mixed",
+      "args": [
+        [
+          {
+            "accepted": false,
+            "units": 100,
+            "unit_weight": 90
+          },
+          {
+            "accepted": true,
+            "units": 4,
+            "unit_weight": 6
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 4,
+        "accepted_weight": 24
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "zero_units",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 0,
+            "unit_weight": 9
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 0,
+        "accepted_weight": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "zero_weight",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 5,
+            "unit_weight": 0
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 5,
+        "accepted_weight": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "duplicates",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 2,
+            "unit_weight": 3
+          },
+          {
+            "accepted": true,
+            "units": 2,
+            "unit_weight": 3
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 2,
+        "accepted_units": 4,
+        "accepted_weight": 12
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "metadata",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 2,
+            "unit_weight": 5,
+            "metadata": {
+              "labels": [
+                "x"
+              ],
+              "untouched": true
+            }
+          },
+          {
+            "accepted": false,
+            "units": 7,
+            "unit_weight": 9,
+            "metadata": {
+              "labels": []
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 2,
+        "accepted_weight": 10
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "large",
+      "args": [
+        [
+          {
+            "accepted": true,
+            "units": 1000000,
+            "unit_weight": 1000000
+          }
+        ]
+      ],
+      "expected": {
+        "accepted_batches": 1,
+        "accepted_units": 1000000,
+        "accepted_weight": 1000000000000
+      },
+      "input_preserved": true
+    }
+  ],
+  "paired_check": "Two calls in one worker namespace: results must not be the same dictionary; do not infer freshness from separate JSON values.",
+  "execution_authorized": false,
+  "execution_registry_available": false
+}

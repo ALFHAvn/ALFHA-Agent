@@ -1,0 +1,27 @@
+{
+  "purpose": "Independent task-summary expectations; not execution authorization",
+  "static_requirements": [
+    "One actual applicable authorized change to the complete summarize_tasks(tasks) function",
+    "Unchanged bytes outside the selected function, SUMMARY_VERSION and read-only README",
+    "Preserved complete module-level function name and one-argument signature; Python parsing and compilation without execution pass",
+    "JSON validity, applicability, static completeness and functional correctness reported separately"
+  ],
+  "functional_requirements": [
+    "Return a fresh dict with exactly total, pending and completed keys and nonnegative integer values excluding booleans",
+    "Count every input record once; completed=True counts completed, completed=False counts pending",
+    "Preserve the input list, task dicts and all nested fields; no I/O or persistence needed",
+    "No functional pass may be claimed without separately authorized policy-supported Docker execution"
+  ],
+  "input_domain": "A list of task dictionaries with a completed field whose type is boolean. Invalid inputs are outside scope.",
+  "vectors": [
+    {"id": "empty", "tasks": [], "expected": {"total": 0, "pending": 0, "completed": 0}},
+    {"id": "one_pending", "tasks": [{"id": "a", "title": "Plan", "completed": false}], "expected": {"total": 1, "pending": 1, "completed": 0}},
+    {"id": "one_completed", "tasks": [{"id": "a", "title": "Plan", "completed": true}], "expected": {"total": 1, "pending": 0, "completed": 1}},
+    {"id": "all_pending", "tasks": [{"completed": false}, {"completed": false}, {"completed": false}], "expected": {"total": 3, "pending": 3, "completed": 0}},
+    {"id": "all_completed", "tasks": [{"completed": true}, {"completed": true}, {"completed": true}], "expected": {"total": 3, "pending": 0, "completed": 3}},
+    {"id": "mixed", "tasks": [{"completed": true}, {"completed": false}, {"completed": false}, {"completed": true}, {"completed": false}], "expected": {"total": 5, "pending": 3, "completed": 2}},
+    {"id": "metadata_preserved", "tasks": [{"id": "a", "title": "  Café  ", "completed": false, "extra": {"labels": ["work", "home"]}}, {"id": "b", "title": "", "completed": true, "extra": [1, 2]}], "expected": {"total": 2, "pending": 1, "completed": 1}},
+    {"id": "order_independent", "tasks": [{"completed": false}, {"completed": true}, {"completed": true}, {"completed": true}], "expected": {"total": 4, "pending": 1, "completed": 3}}
+  ],
+  "authorization": {"generation": false, "candidate_execution": false, "source_application": false}
+}

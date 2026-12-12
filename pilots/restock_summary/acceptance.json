@@ -1,0 +1,299 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "make_restock_summary",
+  "parameters": [
+    "request_id",
+    "items"
+  ],
+  "dependency_function": "plan_restock",
+  "dependency_parameters": [
+    "items"
+  ],
+  "dependency_sha256": "1483d8ba01d8bb8fe1a390789deea510379148b314ed12064f11c220e8ea5112",
+  "prior_acceptance_sha256": "5ca85af77773dce48d9d76170f7f419b2bfbc2494d971fee9abf835cfa26eff6",
+  "static_requirements": [
+    "Exact full signature; one direct plan_restock(items) call; complete new five-key return",
+    "Only summary.py selected function may change; trusted import and all dependency/README bytes unchanged",
+    "No shortage/cost recalculation, extra module statements/imports/helpers or remaining stub",
+    "Parsing and compilation do not establish functional or policy acceptance"
+  ],
+  "functional_requirements": [
+    "Exact five keys and typed values; unchanged arbitrary request_id",
+    "Line count is shortages length; needs_order uses units not price",
+    "One actual dependency invocation per input with original object, including empty inputs",
+    "Input and planner result unchanged; new output dictionary distinct from planner result"
+  ],
+  "tests": [
+    {
+      "id": "empty",
+      "args": [
+        "",
+        []
+      ],
+      "expected": {
+        "request_id": "",
+        "line_count": 0,
+        "total_units": 0,
+        "cost_cents": 0,
+        "needs_order": false
+      },
+      "dependency_expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "sufficient",
+      "args": [
+        "sufficient",
+        [
+          {
+            "sku": "A",
+            "stock": 6,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "sufficient",
+        "line_count": 0,
+        "total_units": 0,
+        "cost_cents": 0,
+        "needs_order": false
+      },
+      "dependency_expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "exact",
+      "args": [
+        "equal",
+        [
+          {
+            "sku": "A",
+            "stock": 4,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "equal",
+        "line_count": 0,
+        "total_units": 0,
+        "cost_cents": 0,
+        "needs_order": false
+      },
+      "dependency_expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "one",
+      "args": [
+        " Q-\u6771\u4eac ",
+        [
+          {
+            "sku": " A \u6771\u4eac ",
+            "stock": 2,
+            "target": 5,
+            "unit_cents": 17
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": " Q-\u6771\u4eac ",
+        "line_count": 1,
+        "total_units": 3,
+        "cost_cents": 51,
+        "needs_order": true
+      },
+      "dependency_expected": {
+        "shortages": [
+          {
+            "sku": " A \u6771\u4eac ",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 51
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "mixed",
+      "args": [
+        "mixed",
+        [
+          {
+            "sku": "B",
+            "stock": 0,
+            "target": 2,
+            "unit_cents": 11,
+            "metadata": {
+              "keep": [
+                1
+              ]
+            }
+          },
+          {
+            "sku": "skip",
+            "stock": 9,
+            "target": 2,
+            "unit_cents": 100
+          },
+          {
+            "sku": "A",
+            "stock": 1,
+            "target": 4,
+            "unit_cents": 7
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "mixed",
+        "line_count": 2,
+        "total_units": 5,
+        "cost_cents": 43,
+        "needs_order": true
+      },
+      "dependency_expected": {
+        "shortages": [
+          {
+            "sku": "B",
+            "units": 2
+          },
+          {
+            "sku": "A",
+            "units": 3
+          }
+        ],
+        "total_units": 5,
+        "cost_cents": 43
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "duplicate_sku",
+      "args": [
+        "duplicates",
+        [
+          {
+            "sku": "x",
+            "stock": 1,
+            "target": 3,
+            "unit_cents": 5
+          },
+          {
+            "sku": "x",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 9
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "duplicates",
+        "line_count": 2,
+        "total_units": 3,
+        "cost_cents": 19,
+        "needs_order": true
+      },
+      "dependency_expected": {
+        "shortages": [
+          {
+            "sku": "x",
+            "units": 2
+          },
+          {
+            "sku": "x",
+            "units": 1
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 19
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "zero_cost",
+      "args": [
+        "zero-price",
+        [
+          {
+            "sku": "",
+            "stock": 0,
+            "target": 3,
+            "unit_cents": 0
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "zero-price",
+        "line_count": 1,
+        "total_units": 3,
+        "cost_cents": 0,
+        "needs_order": true
+      },
+      "dependency_expected": {
+        "shortages": [
+          {
+            "sku": "",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 0
+      },
+      "dependency_calls": 1
+    },
+    {
+      "id": "zero_target",
+      "args": [
+        "zero-target",
+        [
+          {
+            "sku": "z",
+            "stock": 0,
+            "target": 0,
+            "unit_cents": 80
+          },
+          {
+            "sku": "v",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 6
+          }
+        ]
+      ],
+      "expected": {
+        "request_id": "zero-target",
+        "line_count": 1,
+        "total_units": 1,
+        "cost_cents": 6,
+        "needs_order": true
+      },
+      "dependency_expected": {
+        "shortages": [
+          {
+            "sku": "v",
+            "units": 1
+          }
+        ],
+        "total_units": 1,
+        "cost_cents": 6
+      },
+      "dependency_calls": 1
+    }
+  ]
+}

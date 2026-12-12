@@ -1,0 +1,18 @@
+{
+  "previous_report_sha256": "166ffe71f15e7af4e0bda85dbb9059dd788f2e3cdd114fc5e08f48a134b6c437",
+  "previous_candidate_sha256": "0d5ffdea175ebc25c9712d5b3f9eb1d7f763df2a10df7c60c89456feefcc137b",
+  "diagnostic": {
+    "code": "whole_function_body_fragment",
+    "filename": "shipment.py",
+    "name": "summarize_shipments",
+    "line": 1,
+    "selected_start_line": 1,
+    "selected_end_line": 2,
+    "expected_declaration": "def summarize_shipments(records):",
+    "replacement_scope": "complete_module_function",
+    "message": "The saved selected region contains the whole module-level function summarize_shipments, including its definition. The replacement does not provide that direct definition at module level. Review whole-function versus body scope, indentation, required signature and retained command/error branches. If the original API is required, replace the region with the complete declaration at column zero and its entire indented body, including required initialization and return paths; do not submit only a loop or body fragment. An intentional API change needs human review. No wrapper, dedent or other repair was applied; this advisory does not establish functional correctness."
+  },
+  "feedback_suffix": " Reviewer feedback on your previous UNAPPLIED proposal: shipment.py lines1-2 select the WHOLE function, not only its body. Your previous replacement started with an indented for loop and removed def summarize_shipments(records):, so parsing and compilation failed with IndentationError on line1. It also incremented accepted_batches, accepted_units and accepted_weight without initializing them. The checklist described the requested behavior but the code did not provide a complete implementation. For this correction, return a complete module-level def summarize_shipments(records): at column zero followed by its entire correctly indented body. Initialize all three accumulators before any loop/update so empty and all-rejected inputs return the required integer zeros. Implement every original computation and explicit return; do not submit only a loop, claims or comments. The source is STILL the original two-line stub because the previous proposal was never applied. Use only the CURRENT supplied region ID, not any old ID. Independent acceptance criteria, authorized files, scope and operation ceiling are unchanged. This is exactly one separately approved feedback request if authorized, not an automatic retry or correction loop. No prior faulty replacement is supplied as a copy template. No solution or expected test-vector data is supplied by this feedback. Do not execute or apply anything.",
+  "acceptance_sha256": "a3350bd436d2f90da7d8f79f5ec9fd35a9e12df4ea64f32cebcbadee452cdbfc",
+  "authority": "Fixed reviewer feedback only; not source, execution or acceptance authorization"
+}

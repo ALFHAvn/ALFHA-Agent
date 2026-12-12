@@ -1,0 +1,299 @@
+{
+  "status": "fixed_independent_requirements_not_execution_authority",
+  "function": "make_receipt",
+  "parameters": [
+    "order_id",
+    "lines",
+    "discount_cents",
+    "shipping_cents",
+    "free_shipping_cents"
+  ],
+  "dependency_function": "price_order",
+  "dependency_parameters": [
+    "lines",
+    "discount_cents",
+    "shipping_cents",
+    "free_shipping_cents"
+  ],
+  "pricing_sha256": "90a8f14bc1e55e41f03b4cf20bd873a4ce6438b47ffc5bd221ff03b3dfcfe840",
+  "prior_acceptance_sha256": "206f9fe79923a9ffad794f3782432c04e0fc6667620848465ffe4c1efc469b05",
+  "static_requirements": [
+    "Only make_receipt selected function may change; trusted import and pricing.py/README remain byte-identical",
+    "Exact signature, one direct price_order call with four exact positional argument names; complete return with six keys",
+    "No pricing-rule duplication, extra top-level statements/helpers/imports or remaining stub",
+    "Parsing/compilation are static observations, not functional correctness"
+  ],
+  "tests": [
+    {
+      "id": "multiple_lines",
+      "args": [
+        " ORD-\u6771\u4eac ",
+        [
+          {
+            "unit_cents": 100,
+            "quantity": 3
+          },
+          {
+            "unit_cents": 250,
+            "quantity": 2
+          }
+        ],
+        100,
+        120,
+        1000
+      ],
+      "expected": {
+        "order_id": " ORD-\u6771\u4eac ",
+        "units": 5,
+        "net_cents": 700,
+        "shipping_cents": 120,
+        "total_cents": 820,
+        "shipping_charged": true
+      },
+      "dependency_expected": {
+        "units": 5,
+        "subtotal_cents": 800,
+        "discount_cents": 100,
+        "shipping_cents": 120,
+        "total_cents": 820
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "discount_crosses_threshold",
+      "args": [
+        "boundary",
+        [
+          {
+            "unit_cents": 500,
+            "quantity": 2
+          }
+        ],
+        1,
+        150,
+        1000
+      ],
+      "expected": {
+        "order_id": "boundary",
+        "units": 2,
+        "net_cents": 999,
+        "shipping_cents": 150,
+        "total_cents": 1149,
+        "shipping_charged": true
+      },
+      "dependency_expected": {
+        "units": 2,
+        "subtotal_cents": 1000,
+        "discount_cents": 1,
+        "shipping_cents": 150,
+        "total_cents": 1149
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "discount_capped",
+      "args": [
+        "cap",
+        [
+          {
+            "unit_cents": 200,
+            "quantity": 2
+          }
+        ],
+        999,
+        75,
+        100
+      ],
+      "expected": {
+        "order_id": "cap",
+        "units": 2,
+        "net_cents": 0,
+        "shipping_cents": 75,
+        "total_cents": 75,
+        "shipping_charged": true
+      },
+      "dependency_expected": {
+        "units": 2,
+        "subtotal_cents": 400,
+        "discount_cents": 400,
+        "shipping_cents": 75,
+        "total_cents": 75
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "zero_threshold",
+      "args": [
+        "free",
+        [
+          {
+            "unit_cents": 100,
+            "quantity": 1
+          }
+        ],
+        100,
+        75,
+        0
+      ],
+      "expected": {
+        "order_id": "free",
+        "units": 1,
+        "net_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0,
+        "shipping_charged": false
+      },
+      "dependency_expected": {
+        "units": 1,
+        "subtotal_cents": 100,
+        "discount_cents": 100,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "zero_price_positive_units",
+      "args": [
+        "zero-price",
+        [
+          {
+            "unit_cents": 0,
+            "quantity": 2
+          }
+        ],
+        0,
+        75,
+        100
+      ],
+      "expected": {
+        "order_id": "zero-price",
+        "units": 2,
+        "net_cents": 0,
+        "shipping_cents": 75,
+        "total_cents": 75,
+        "shipping_charged": true
+      },
+      "dependency_expected": {
+        "units": 2,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 75,
+        "total_cents": 75
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "empty",
+      "args": [
+        "",
+        [],
+        0,
+        500,
+        2000
+      ],
+      "expected": {
+        "order_id": "",
+        "units": 0,
+        "net_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0,
+        "shipping_charged": false
+      },
+      "dependency_expected": {
+        "units": 0,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "free_shipping_fee_zero",
+      "args": [
+        "paid-units-free-fee",
+        [
+          {
+            "unit_cents": 125,
+            "quantity": 4
+          }
+        ],
+        100,
+        0,
+        999
+      ],
+      "expected": {
+        "order_id": "paid-units-free-fee",
+        "units": 4,
+        "net_cents": 400,
+        "shipping_cents": 0,
+        "total_cents": 400,
+        "shipping_charged": false
+      },
+      "dependency_expected": {
+        "units": 4,
+        "subtotal_cents": 500,
+        "discount_cents": 100,
+        "shipping_cents": 0,
+        "total_cents": 400
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    },
+    {
+      "id": "exact_threshold",
+      "args": [
+        "equal",
+        [
+          {
+            "unit_cents": 500,
+            "quantity": 2
+          }
+        ],
+        0,
+        150,
+        1000
+      ],
+      "expected": {
+        "order_id": "equal",
+        "units": 2,
+        "net_cents": 1000,
+        "shipping_cents": 0,
+        "total_cents": 1000,
+        "shipping_charged": false
+      },
+      "dependency_expected": {
+        "units": 2,
+        "subtotal_cents": 1000,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1000
+      },
+      "dependency_calls": 1,
+      "preserve_inputs": true,
+      "preserve_dependency_result": true
+    }
+  ],
+  "future_execution_maximum_if_supported": {
+    "jobs": 1,
+    "receipt_calls": 8,
+    "pricing_dependency_calls": 8,
+    "total_candidate_function_calls": 16
+  },
+  "execution_authorized": false,
+  "known_blocker": "Current pure worker rejects imports/custom dependency calls. Do not register/run this task or relax that policy during preparation. Review an exact-hash two-module driver after preserving a useful candidate."
+}

@@ -1,0 +1,52 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "summarize_deadlines",
+  "parameters": ["tasks", "today"],
+  "static_requirements": [
+    "One complete module-level function with the original signature, with no new imports, helpers or module statements",
+    "Only the selected function changes, and the retained source parses and compiles without execution"
+  ],
+  "functional_requirements": [
+    "Check exact output keys, types, ordered ids and earliest upcoming date",
+    "Verify the original nested input survives unchanged and all output containers are fresh and distinct"
+  ],
+  "tests": [
+    {"id": "empty",
+     "args": [[], "2026-11-23"],
+     "expected": {"overdue": [], "due_today": [], "upcoming": [], "undated": [], "earliest_upcoming": null}},
+    {"id": "completed_dates_ignored",
+     "args": [[{"id": "old", "completed": true, "due_date": "2026-01-01"},
+               {"id": "near", "completed": true, "due_date": "2026-11-24"}], "2026-11-23"],
+     "expected": {"overdue": [], "due_today": [], "upcoming": [], "undated": [], "earliest_upcoming": null}},
+    {"id": "legacy_missing_and_explicit_null",
+     "args": [[{"id": "legacy", "completed": false}, {"id": "null", "completed": false, "due_date": null}], "2026-11-23"],
+     "expected": {"overdue": [], "due_today": [], "upcoming": [], "undated": ["legacy", "null"], "earliest_upcoming": null}},
+    {"id": "mixed_unsorted_with_nested_metadata",
+     "args": [[{"id": "far", "completed": false, "due_date": "2026-12-05", "metadata": {"labels": ["work"]}},
+               {"id": "old", "completed": false, "due_date": "2026-11-22"},
+               {"id": "today", "completed": false, "due_date": "2026-11-23"},
+               {"id": "none", "completed": false},
+               {"id": "near", "completed": false, "due_date": "2026-11-25"}], "2026-11-23"],
+     "expected": {"overdue": ["old"], "due_today": ["today"], "upcoming": ["far", "near"], "undated": ["none"], "earliest_upcoming": "2026-11-25"}},
+    {"id": "leap_day",
+     "args": [[{"id": "march", "completed": false, "due_date": "2028-03-01"},
+               {"id": "leap", "completed": false, "due_date": "2028-02-29"},
+               {"id": "feb", "completed": false, "due_date": "2028-02-28"}], "2028-02-29"],
+     "expected": {"overdue": ["feb"], "due_today": ["leap"], "upcoming": ["march"], "undated": [], "earliest_upcoming": "2028-03-01"}},
+    {"id": "year_boundary",
+     "args": [[{"id": "old-year", "completed": false, "due_date": "2025-12-31"},
+               {"id": "next-year", "completed": false, "due_date": "2027-01-01"},
+               {"id": "current", "completed": false, "due_date": "2026-01-01"}], "2026-01-01"],
+     "expected": {"overdue": ["old-year"], "due_today": ["current"], "upcoming": ["next-year"], "undated": [], "earliest_upcoming": "2027-01-01"}},
+    {"id": "tied_upcoming_order_preserves_ids",
+     "args": [[{"id": " β ", "completed": false, "due_date": "2026-11-25"},
+               {"id": "A", "completed": false, "due_date": "2026-11-25"},
+               {"id": "done-earliest", "completed": true, "due_date": "2026-11-24"}], "2026-11-23"],
+     "expected": {"overdue": [], "due_today": [], "upcoming": [" β ", "A"], "undated": [], "earliest_upcoming": "2026-11-25"}},
+    {"id": "only_past_and_today",
+     "args": [[{"id": "later-past", "completed": false, "due_date": "2026-11-22"},
+               {"id": "earlier-past", "completed": false, "due_date": "2026-10-03"},
+               {"id": "same", "completed": false, "due_date": "2026-11-23"}], "2026-11-23"],
+     "expected": {"overdue": ["later-past", "earlier-past"], "due_today": ["same"], "upcoming": [], "undated": [], "earliest_upcoming": null}}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "status": "offline_binding_proposal_only",
+  "source_hashes": {
+    "storage.py": "d5494c37c12d85b906b02d178758586097059ae24bf429a0800640d191fbfb5e",
+    "main.py": "3b5937ef8379083bfc8507f4364345e05c57fe0beb36592cbd25a48f8667b3dd"
+  },
+  "native_report_sha256": "0e11dbe514920675cd311d8e2eaf3e38b469ba11295176d70c81d12b32da3812",
+  "acceptance_path": "pilots/task_manager/rename/acceptance.json",
+  "acceptance_sha256": "67e2d57cee02b13d6880381ce919258a417812cb4043e790899b7ea68f06f946",
+  "scope": {
+    "cli_cases": 10,
+    "cli_calls": 11,
+    "controlled_api_save_failure_calls": 1,
+    "maximum_jobs_proposed": 11,
+    "maximum_candidate_calls_proposed": 12
+  },
+  "approval": {
+    "offline_binding_implementation": false,
+    "candidate_execution": false,
+    "source_application": false
+  },
+  "unchanged_dependencies": {
+    "evaluations/task_manager_cli_profile.py": "e3b17c52be026831487c5a1dcbd5455969c5934e77bd3d4d2684bbdfb2ed1ecf",
+    "evaluations/task_manager_cli_worker.py": "ef2e587fc91e50ea0bf9f639777c88a2537e600da0845d02053549ac51e7a827",
+    "evaluations/task_manager_profile.py": "7e83cbb2132acfcb4d9ac21805d167b812fcbc4bba3d0840fbc53132f4f6e2bd",
+    "evaluations/task_manager_worker.py": "058799276824daceabe0ba29888d1d87ca2e99ebc1d8cb8b21059d7ef844d3cc",
+    "evaluations/task_manager_filesystem.py": "06e65f87c7cd6c3b2e872332802738fbe9c1bc9b2535f2ce84f97483eaadd872",
+    "evaluations/task_manager_pending_profile.py": "34393eeec224baa10900ffe44a2b3efb89cfa09218382823dc605bf95ade980d",
+    "evaluations/task_manager_search_profile.py": "31e625c5ccff550518d4569810130da8b06eaaefa12080eba8f80bf9fb59d946",
+    "evaluations/execution_backend.py": "d468ce1c8048d35285f482d700847db6deb58599d4b5469ba51e7051c3b9e8a4",
+    "evaluations/docker_transport.py": "7fb2a285d888a156a9b099b8fc2efc0344caa98bbc3260bc5b223af6213eec05"
+  },
+  "notes": "Review only. Actual jobs/programs and runtime profile hashes must be frozen after separately approved offline implementation. No expected result or job label grants execution."
+}

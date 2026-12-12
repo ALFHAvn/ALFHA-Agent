@@ -111,7 +111,7 @@ and never invoke generated candidate code on the host.
 
 Full regression command:
 
-    .venv\Scripts\python.exe -m unittest -q test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend test_docker_transport test_functional_worker test_functional_benchmark test_runtime_diagnosis test_actionable_feedback
+    .venv\Scripts\python.exe -m unittest -q test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend tests.test_docker_transport tests.test_functional_worker tests.test_functional_benchmark tests.test_runtime_diagnosis tests.test_actionable_feedback
 
 Controlled real Docker integration command, with fresh 11-probe verification:
 

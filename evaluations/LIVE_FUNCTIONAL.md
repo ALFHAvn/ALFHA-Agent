@@ -52,7 +52,7 @@ forced removal and independent absence verification apply to every container.
 
 Regression command (no real model/candidate execution):
 
-    .venv\Scripts\python.exe -m unittest -q test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend test_docker_transport test_functional_worker test_functional_benchmark
+    .venv\Scripts\python.exe -m unittest -q test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend tests.test_docker_transport tests.test_functional_worker tests.test_functional_benchmark
 
 The small fixed suite measures these five pure-function tasks, not general
 software-development competence. The restricted AST/built-in profile remains

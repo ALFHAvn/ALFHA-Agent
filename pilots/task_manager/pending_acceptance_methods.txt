@@ -1,0 +1,101 @@
+    def test_pending_mixed_tasks_preserve_order_and_exact_bytes(self):
+        raw = '[ {"id":"b","title":" Beta ","completed":false,"extra":{"priority":2}},\n {"id":"a","title":"Alpha","completed":true},\n {"id":"c","title":"Gamma","completed":false} ]\n'
+        self.path.write_text(raw, encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '[ ] b  Beta \n[ ] c Gamma\n')
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])
+
+    def test_plain_list_keeps_completed_tasks_and_order(self):
+        self.path.write_text('[{"id":"b","title":"B","completed":false},{"id":"a","title":"A","completed":true},{"id":"c","title":"C","completed":false}]\n', encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '[ ] b B\n[x] a A\n[ ] c C\n')
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_pending_all_completed_emits_nothing(self):
+        self.path.write_text('[{"id":"a","title":"A","completed":true}]\n', encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '')
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])
+
+    def test_pending_empty_storage_emits_nothing(self):
+        self.path.write_text(' [ ] \n', encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '')
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])
+
+    def test_pending_absent_storage_creates_nothing(self):
+        self.assertFalse(self.path.exists())
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.getvalue(), '')
+        self.assertFalse(self.path.exists())
+        self.assertEqual(list(Path(self.folder.name).iterdir()), [])
+
+    def test_pending_malformed_json_preserves_storage(self):
+        self.path.write_text('{', encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 2)
+        self.assertTrue(output.getvalue().strip())
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])
+
+    def test_pending_invalid_shape_preserves_storage(self):
+        self.path.write_text('{}\n', encoding='utf-8')
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(code, 2)
+        self.assertEqual(output.getvalue(), 'Task storage must contain a JSON list\n')
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])
+
+    def test_pending_after_add_and_complete_preserves_existing_commands(self):
+        added = io.StringIO()
+        with contextlib.redirect_stdout(added):
+            add_code = cli.main(['--file', str(self.path), 'add', 'Keep exact title'])
+        self.assertEqual(add_code, 0)
+        tasks = load_tasks(self.path)
+        self.assertEqual(len(tasks), 1)
+        task_id = tasks[0]['id']
+        self.assertEqual(added.getvalue(), 'Added: ' + task_id + '\n')
+        self.assertEqual(tasks[0]['title'], 'Keep exact title')
+        self.assertFalse(tasks[0]['completed'])
+        completed = io.StringIO()
+        with contextlib.redirect_stdout(completed):
+            complete_code = cli.main(['--file', str(self.path), 'complete', task_id])
+        self.assertEqual(complete_code, 0)
+        self.assertEqual(completed.getvalue(), 'Completed: ' + task_id + '\n')
+        self.assertEqual(load_tasks(self.path), [{'id': task_id, 'title': 'Keep exact title', 'completed': True}])
+        before = self.path.read_bytes()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            pending_code = cli.main(['--file', str(self.path), 'list', '--pending'])
+        self.assertEqual(pending_code, 0)
+        self.assertEqual(output.getvalue(), '')
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(p.name for p in Path(self.folder.name).iterdir()), ['tasks.json'])

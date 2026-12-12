@@ -1,0 +1,7 @@
+"""Task Manager summary helper; no storage reads or writes."""
+
+SUMMARY_VERSION = 1
+
+
+def summarize_tasks(tasks):
+    raise NotImplementedError('Implement task summary')

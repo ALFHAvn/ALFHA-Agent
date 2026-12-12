@@ -4,6 +4,8 @@ Readiness is not authorization, a reservation, or proof of sustained stability.
 No process, model, pagefile or service is changed here.
 """
 from contextlib import contextmanager
+import argparse
+import json
 import ctypes
 from ctypes import wintypes
 import os
@@ -158,3 +160,19 @@ def workload_guard(kind):
         if owned: dll.ReleaseMutex(handle)
         if handle: dll.CloseHandle(handle)
         _local.release()
+
+
+def main(argv=None):
+    """Readiness observation only: never starts a workload or grants authority."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--kind', choices=tuple(LIMITS), default='generation')
+    args = parser.parse_args(argv)
+    report = check_readiness(args.kind)
+    report.update(authorization_granted=False, workload_started=False,
+                  observation_only=True)
+    print(json.dumps(report, indent=2))
+    return 0 if report['ready'] else 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

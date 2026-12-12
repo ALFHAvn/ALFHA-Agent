@@ -1,87 +1,56 @@
 # ALFHA development roadmap
 
-Updated 2026-10-23 after the autonomous-development mandate.
+ALFHA’s first release is a local, human-reviewed coding assistant for scoped
+Python changes on Windows. The longer-term goal is to handle more of the
+software lifecycle through one orchestrator and specialized tools.
 
-## Evidence and immediate priority
+## Current status
 
-Review-only interactive version 2 editing is implemented at `435592f`. Its first
-authorized smoke invocation stopped in resource preflight with **zero model
-requests**: available physical RAM 4,005,052,416 bytes (3.73 GiB), commit headroom
-10,667,978,752 bytes (9.94 GiB). Required minima remain 4 and 10 GiB. This is an
-infrastructure rejection, not evidence of model or editing performance. No retry
-was made. Authorization expired on abort. The disposable source remained unchanged;
-no staging workspace was created. The source fixture and report are retained.
+| Capability | Evidence |
+| --- | --- |
+| Reproducible setup | A fresh Windows x64 CPython 3.12 environment installed the pinned dependencies, completed an offline preview, and passed 58 focused checks. |
+| Task preparation and review | An owner can select functions by name. Coding review checks the Git commit and authorized file hashes, then uses isolated staging to retain a diff and diagnostics. |
+| Functional validation and delivery | The restock pack-size and time-window pilots passed 14/14 and 8/8 fixed cases. The two-file utilization change passed 8/8 plus a precision case after a reviewer-guided correction. Each reached a clean local pilot checkpoint. |
+| Requirement completeness | The deadline pilot remained incomplete after three proposals. The final correction excluded completed tasks but lost safe handling of missing dates. Targeted review warnings now surface that regression and the earlier precision pattern. |
 
-Evidence: `evaluations/runs/step47a_smoke_result.json` and the exclusive
-`step47a_smoke_consumed.json` claim. These local reports are intentionally ignored
-by Git. Existing Step 46 diagnostics remain untouched.
+[Setup and usage](README.md#start-here) · [Pack-size results](pilots/restock/PACK_SIZE_REVIEW.md#pack-size-candidate-functional-result) · [Coverage results](pilots/coverage_summary/REVIEW.md#approved-functional-result) · [Utilization checkpoint](pilots/coverage_utilization/GIT_CHECKPOINT_REVIEW.md#approved-checkpoint-completed) · [Deadline findings](pilots/deadline_summary/ELIGIBILITY_REVIEW.md#approved-follow-up-result)
 
-After two further separately authorized preflight rejections, a fresh attempt
-approved after the owner closed applications passed readiness and completed one
-Qwen3 response in 171.875 seconds. Both authorized files changed, using 2/6
-operations, with no rejected edits. Both ASTs parse, the signature is preserved,
-and the generated test AST matches the exact expected contract. The clamp branch
-structure implements the requested comparisons on inspection; no candidate code
-or tests ran. This is one static smoke success, not measured functional correctness
-or repeatable reliability.
+## First-release priorities
 
-Exact response, final snapshots/hashes, diff and preflight evidence are preserved
-in `evaluations/runs/step47a_smoke_retry3_result.json`. Closure evidence confirms
-authorization expired, original fixture bytes match, no staging remains and live
-functional execution remains disabled. Earlier failed invocations remain intact.
+1. Measure first-pass functional success on a small set of unfamiliar Python
+   changes. Fix independent acceptance cases before generation and record
+   first-pass, reviewer-guided and assisted outcomes separately.
+2. Use actual failures to improve task presentation and review. The deadline
+   trial is closed. Keep its saved responses and cases available as regression
+   evidence.
+3. Run the full regression suite at the release integration point. The latest
+   review improvement at `e780a8b` passed 105 focused checks.
+4. Keep the Windows quickstart, supported task shapes, and review steps easy
+   to find in the [documentation index](docs/README.md).
 
-The workflow is suitable for a limited human-reviewed pilot with explicit file
-selection and resource gating. Wider readiness is **unverified**. Static validation
-does not establish functional correctness, and source application stays unavailable.
+## Workflow boundaries
 
-## Ordered next work
+Qwen3 4B through local Ollama is the default. One-use generation, Docker
+execution and source delivery require separate approval. Preserve explicit
+file and region permissions, atomic staging validation, the six-operation
+ceiling, the 180-second generation timeout and serialized workloads.
 
-1. Completed: one explicitly approved disposable smoke response with exact test
-   contract and diff inspection. No further live request is authorized.
-2. Improve review usability from that evidence: show incomplete requirements,
-   retain readable reports and distinguish proposal validity from task completion.
-   Offline report reopening is now implemented without generation or restored
-   authority. The first-party time-report pilot is prepared in `REVIEW_PILOT.md`,
-   with two mutable Python files, read-only context and an independent checklist.
-   Its first separately approved live request completed, but the model omitted one
-   empty line in the test replacement target. Strict atomic validation rejected
-   both edits: zero changed files, 2/6 operations charged. Sources and read-only
-   context stayed unchanged; authorization expired. Details: `REVIEW_PILOT.md`.
-   Offline follow-up now provides opt-in exact source-line arrays for new
-   interactive requests, plus bounded unique-boundary mismatch diagnostics.
-   Deterministic tests reproduce the missing-empty-line failure without replaying
-   the saved response. Exact-match semantics are preserved: no whitespace collapse,
-   proposal repair or automatic retry. Live effectiveness remains unmeasured.
-   No further live generation is authorized. Use deterministic tests before
-   considering another live sample.
-   Full offline validation passed 525/525 regressions. A separate updated pilot
-   plan is ready for review in `evaluations/runs/exact_context_pilot_preparation.json`;
-   preparation does not authorize generation or revive the previous approval.
-3. Prepare a human-approval design for applying reviewed changes. Keep the current
-   implementation review-only until that design receives separate review.
-4. Introduce controlled functional verification only for supported tasks with
-   separate candidate-execution approval and fresh mandatory Docker verification.
-5. Consider project context and reusable skills after everyday editing is useful;
-   defer autonomous self-modification.
+Generation readiness requires 4 GiB available RAM and 10 GiB commit headroom.
+Docker and regression workloads require 2 GiB and 4 GiB. Candidate execution
+uses the pinned Docker image, all eleven fresh probes, and strict runtime
+verification and cleanup. The historical runtime verification anomaly remains
+unexplained. See the [Docker transport](evaluations/DOCKER_TRANSPORT.md) and
+[repository layout and retention](docs/REPOSITORY_LAYOUT.md).
 
-## Proposed application approval design — not implemented
+## Later capability goals
 
-A future approval must identify the source repository, starting commit and complete
-source snapshot, exact authorized paths, before/after content hashes, combined diff,
-validation evidence, and a review identifier. It must bind to those exact bytes and
-expire on any source change, proposal change, cancellation or use. Loading a report
-must never recreate authority. Declining approval must leave all source files intact.
+Grow from repeatable scoped changes to larger edits, more languages, persistent
+project context, debugging, and deployment and maintenance workflows. Keep one
+orchestrator until a concrete task warrants specialized agents.
 
-Before implementation, review concurrent-write protection, dirty/untracked/ignored
-file preservation, partial-write recovery, and durable audit evidence. A Git commit
-match alone is insufficient to detect uncommitted changes. A simple check-then-copy
-has a race and is not an acceptable application design. No source-write or apply
-command is authorized or supplied by this roadmap.
+## Historical record
 
-## Execution boundaries
-
-Routine development, deterministic tests and local commits continue autonomously
-within the current session. Live generation, candidate execution, real-project
-application, system changes, downloads and remote publication require their stated
-separate approvals. No automatic retry, background continuation, model-default
-change, budget increase or security-policy relaxation is planned.
+The development history (local archive) retains earlier decisions,
+failed attempts and superseded priorities, including the
+complete previous roadmap (local archive).
+The individual pilot reviews retain their own evidence and acceptance criteria.

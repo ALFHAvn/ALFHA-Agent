@@ -1,0 +1,173 @@
+[
+  {
+    "id": "mixed_pending",
+    "initial_storage_utf8": "[ {\"id\":\"b\",\"title\":\" Beta \",\"completed\":false,\"extra\":{\"priority\":2}},\n {\"id\":\"a\",\"title\":\"Alpha\",\"completed\":true},\n {\"id\":\"c\",\"title\":\"Gamma\",\"completed\":false} ]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "[ ] b  Beta \n[ ] c Gamma\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "plain_list",
+    "initial_storage_utf8": "[ {\"id\":\"b\",\"title\":\" Beta \",\"completed\":false,\"extra\":{\"priority\":2}},\n {\"id\":\"a\",\"title\":\"Alpha\",\"completed\":true},\n {\"id\":\"c\",\"title\":\"Gamma\",\"completed\":false} ]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "[ ] b  Beta \n[x] a Alpha\n[ ] c Gamma\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "all_completed",
+    "initial_storage_utf8": "[{\"id\":\"a\",\"title\":\"A\",\"completed\":true}]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "empty_storage",
+    "initial_storage_utf8": " [ ] \n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "absent_storage",
+    "initial_storage_utf8": null,
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": false,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "malformed_json",
+    "initial_storage_utf8": "{",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 2,
+        "expected_stdout": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "invalid_shape",
+    "initial_storage_utf8": "{}\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 2,
+        "expected_stdout": "Task storage must contain a JSON list\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "complete_then_pending",
+    "initial_storage_utf8": "[ {\"id\":\"b\",\"title\":\" Beta \",\"completed\":false,\"extra\":{\"priority\":2}},\n {\"id\":\"a\",\"title\":\"Alpha\",\"completed\":true},\n {\"id\":\"c\",\"title\":\"Gamma\",\"completed\":false} ]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "b"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "Completed: b\n",
+        "expected_stderr": ""
+      },
+      {
+        "arguments_after_fixed_file_option": [
+          "list",
+          "--pending"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "[ ] c Gamma\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": [
+      {
+        "id": "b",
+        "title": " Beta ",
+        "completed": true,
+        "extra": {
+          "priority": 2
+        }
+      },
+      {
+        "id": "a",
+        "title": "Alpha",
+        "completed": true
+      },
+      {
+        "id": "c",
+        "title": "Gamma",
+        "completed": false
+      }
+    ],
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": false
+  }
+]

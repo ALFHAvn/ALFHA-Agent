@@ -1,0 +1,11 @@
+{
+  "description": "Repair only the missing persistence in the supplied complete_task implementation. The selected region is the matched-ID branch's successful return statement. The function currently loads tasks, matches the exact case-sensitive ID, sets completed=True and returns True without saving. Replace only that selected statement with the minimal correctly indented sequence that persists the updated list through the existing storage helper before returning success. Retain the successful True return after persistence. Preserve all surrounding code, helper definitions, signature, ID comparison, title/unknown fields, unrelated tasks/order, repeated-completion behavior, the final False return for missing IDs, and error propagation. Do not save or create storage on missing-ID paths. main.py, test_storage.py and README.md are read-only context; do not author tests or change imports, other functions, documentation or dependencies. Return exactly the required region JSON, no explanation. No code/test execution or source application is authorized. The prior candidate is known incomplete; do not claim the repair is functionally verified from static checks.",
+  "authorized_files": {
+    "main.py": ["read"],
+    "storage.py": ["read", "modify"],
+    "test_storage.py": ["read"],
+    "README.md": ["read"]
+  },
+  "required_changed_files": ["storage.py"],
+  "validation_requirements": {"static": true, "docker_execution": false}
+}

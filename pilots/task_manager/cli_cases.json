@@ -1,0 +1,159 @@
+[
+  {
+    "id": "complete_and_list",
+    "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \"Buy milk\",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"Exact\",\n    \"title\": \"Keep\",\n    \"completed\": false\n  }\n]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "b"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "Completed: b\n",
+        "expected_stderr": ""
+      },
+      {
+        "arguments_after_fixed_file_option": [
+          "list"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "[x] b Buy milk\n[ ] Exact Keep\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": [
+      {
+        "id": "b",
+        "title": "Buy milk",
+        "completed": true,
+        "extra": {
+          "priority": 2
+        }
+      },
+      {
+        "id": "Exact",
+        "title": "Keep",
+        "completed": false
+      }
+    ],
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": false
+  },
+  {
+    "id": "repeated_completion",
+    "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \"Buy milk\",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"Exact\",\n    \"title\": \"Keep\",\n    \"completed\": false\n  }\n]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "b"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "Completed: b\n",
+        "expected_stderr": ""
+      },
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "b"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "Completed: b\n",
+        "expected_stderr": ""
+      },
+      {
+        "arguments_after_fixed_file_option": [
+          "list"
+        ],
+        "expected_return_code": 0,
+        "expected_stdout": "[x] b Buy milk\n[ ] Exact Keep\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": [
+      {
+        "id": "b",
+        "title": "Buy milk",
+        "completed": true,
+        "extra": {
+          "priority": 2
+        }
+      },
+      {
+        "id": "Exact",
+        "title": "Keep",
+        "completed": false
+      }
+    ],
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": false
+  },
+  {
+    "id": "missing_id",
+    "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \"Buy milk\",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"Exact\",\n    \"title\": \"Keep\",\n    \"completed\": false\n  }\n]\n",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "missing"
+        ],
+        "expected_return_code": 1,
+        "expected_stdout": "Task not found: missing\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": [
+      {
+        "id": "b",
+        "title": "Buy milk",
+        "completed": false,
+        "extra": {
+          "priority": 2
+        }
+      },
+      {
+        "id": "Exact",
+        "title": "Keep",
+        "completed": false
+      }
+    ],
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "absent_storage",
+    "initial_storage_utf8": null,
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "missing"
+        ],
+        "expected_return_code": 1,
+        "expected_stdout": "Task not found: missing\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": false,
+    "require_unchanged_bytes": true
+  },
+  {
+    "id": "invalid_storage_shape",
+    "initial_storage_utf8": "{}",
+    "calls": [
+      {
+        "arguments_after_fixed_file_option": [
+          "complete",
+          "b"
+        ],
+        "expected_return_code": 2,
+        "expected_stdout": "Task storage must contain a JSON list\n",
+        "expected_stderr": ""
+      }
+    ],
+    "expected_final_json": null,
+    "expected_storage_exists": true,
+    "require_unchanged_bytes": true
+  }
+]

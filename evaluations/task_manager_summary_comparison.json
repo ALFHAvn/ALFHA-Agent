@@ -1,0 +1,101 @@
+{
+  "status": "prepared_only_not_authorized",
+  "maximum_requests": 2,
+  "retries": 0,
+  "execution_jobs_authorized": 0,
+  "cells": [
+    {
+      "order": 1,
+      "mode": "direct",
+      "plan_path": "evaluations/task_manager_summary_direct_plan.json",
+      "plan_sha256": "ab28adb311b74b6e02d6ac48a01598f3a468d5660b2f3df2a3a622a069512faa",
+      "preview_exit": 0,
+      "model_requests": 0,
+      "proposed_live_arguments": [
+        "pilots/task_manager/summary_task.json",
+        "--model",
+        "qwen2.5-coder:3b-instruct-q4_K_M",
+        "--plan",
+        "evaluations/task_manager_summary_direct_plan.json",
+        "--plan-sha256",
+        "ab28adb311b74b6e02d6ac48a01598f3a468d5660b2f3df2a3a622a069512faa",
+        "--generate",
+        "--model-digest",
+        "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+      ]
+    },
+    {
+      "order": 2,
+      "mode": "checklist",
+      "plan_path": "evaluations/task_manager_summary_checklist_plan.json",
+      "plan_sha256": "a439498041b52b264c1a6ab03c4aa77769fca7c316c8ab8b95a2ef6fdb76a536",
+      "preview_exit": 0,
+      "model_requests": 0,
+      "proposed_live_arguments": [
+        "pilots/task_manager/summary_task.json",
+        "--model",
+        "qwen2.5-coder:3b-instruct-q4_K_M",
+        "--plan",
+        "evaluations/task_manager_summary_checklist_plan.json",
+        "--plan-sha256",
+        "a439498041b52b264c1a6ab03c4aa77769fca7c316c8ab8b95a2ef6fdb76a536",
+        "--generate",
+        "--model-digest",
+        "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+      ]
+    }
+  ],
+  "model": "qwen2.5-coder:3b-instruct-q4_K_M",
+  "task_path": "pilots/task_manager/summary_task.json",
+  "task_sha256": "e2ec69df595c0af3956fa59cb4d4dfd68dad1d92737dfb9a54a4b01943bceac7",
+  "acceptance_path": "pilots/task_manager/summary_acceptance.json",
+  "acceptance_sha256": "33846d66783741b91ec5537ffde6df8b3a3c66772d041f8bdbd5d75b4ebd542e",
+  "source_snapshot": {
+    "head": "abe9a894f08ffc014e282486cfc07e46e941170a",
+    "refs_sha256": "668cbc934b4f88cce66bbbc5d2029e75e7dad06a6468397736a7502df3f95bc4",
+    "ignored_inventory_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_metadata": {
+      "index": "f038968f765edbf747cfa577499f33d1fe7d6c18d85e4b306a71d960067fbc0b",
+      "config": "05becdb83bb897f6103c8d91439e2e9092144edf5b3955a746fce4975c12bfdc",
+      "HEAD": "fb76a9989c17c05800b1450e44de4f652450502f98a4e944ccb057fce38efab5"
+    },
+    "files": {
+      "README.md": {
+        "kind": "file",
+        "sha256": "696ce30d129963240daf6553dc720dd9f184f17d9d52414ea0492fe9b1d1530d",
+        "mode": 438
+      },
+      "summary.py": {
+        "kind": "file",
+        "sha256": "16c08ebb718a352981e07b61e99cb0f0dab1e55553c35fc0e6bd6df9da7ea372",
+        "mode": 438
+      }
+    }
+  },
+  "selections": [
+    {
+      "filename": "summary.py",
+      "start_line": 6,
+      "end_line": 7
+    }
+  ],
+  "operation_budget_per_cell": 6,
+  "authorization": {
+    "generation": false,
+    "candidate_execution": false,
+    "source_application": false
+  },
+  "intervention": "Only opt-in checklist instruction and strict checklist field/schema; unchanged user context, task, edits schema, model/settings, source/acceptance.",
+  "independent_scoring": [
+    "JSON validity and plan shape separately",
+    "Applicable accepted edits and actual diff",
+    "Parsing and compilation without execution",
+    "Signature/function-only scope and SUMMARY_VERSION preservation",
+    "Independent manual completeness of total/pending/completed operations, output keys/types, empty handling and input preservation",
+    "Model checklist coverage/consistency with code, as claims only; never use it as grading criteria",
+    "Functional results untested until separately authorized candidate execution",
+    "Latency/tokens/completion and infrastructure failures separately"
+  ],
+  "stop_rule": "Stop before any remaining cell on mandatory resource/model/source/request/context/completion/cleanup failure. Completed bad coding proposals are recorded, never retried; next separately approved cell starts from identical untouched baseline without prior response or feedback.",
+  "limitations": "One attempt per mode, fixed order direct then checklist; no reliability/causal claim. Checklist overhead consumes the same token/time cap. Prior summary result is historical only, not a fresh control score."
+}

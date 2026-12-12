@@ -1,0 +1,24 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "summarize_coverage",
+  "parameters": ["intervals"],
+  "static_requirements": [
+    "One complete function with the exact signature and no remaining stub",
+    "Candidate parses and compiles without execution",
+    "Only coverage_windows.py changes, within its selected whole-function range"
+  ],
+  "functional_requirements": [
+    "Compare exact dictionary keys and value types, including int endpoints and duration",
+    "Verify the input and its pairs remain unchanged and returned containers are fresh"
+  ],
+  "tests": [
+    {"id": "empty", "args": [[]], "expected": {"windows": [], "total_duration": 0}},
+    {"id": "single", "args": [[[2, 5]]], "expected": {"windows": [[2, 5]], "total_duration": 3}},
+    {"id": "disjoint_negative_endpoints", "args": [[[-8, -5], [-2, 1], [4, 9]]], "expected": {"windows": [[-8, -5], [-2, 1], [4, 9]], "total_duration": 11}},
+    {"id": "touching_chain", "args": [[[1, 3], [3, 5], [5, 8]]], "expected": {"windows": [[1, 8]], "total_duration": 7}},
+    {"id": "contained_then_extending", "args": [[[1, 8], [2, 3], [7, 10]]], "expected": {"windows": [[1, 10]], "total_duration": 9}},
+    {"id": "duplicate_and_equal_starts", "args": [[[0, 1], [0, 1], [0, 4], [1, 2]]], "expected": {"windows": [[0, 4]], "total_duration": 4}},
+    {"id": "mixed_groups_final_window", "args": [[[0, 2], [1, 4], [8, 9], [9, 11], [13, 14]]], "expected": {"windows": [[0, 4], [8, 11], [13, 14]], "total_duration": 8}},
+    {"id": "beyond_float_precision", "args": [[[9007199254740992, 9007199254740993], [9007199254740993, 9007199254740996]]], "expected": {"windows": [[9007199254740992, 9007199254740996]], "total_duration": 4}}
+  ]
+}

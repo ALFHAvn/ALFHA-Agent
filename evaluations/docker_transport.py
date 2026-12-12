@@ -147,6 +147,7 @@ class DockerTransport:
             raise IsolationError('Docker CLI not found')
         self.audit = []
         self.poisoned = False
+        self._created_container = None
 
     def command(self, args, *, timeout=10, input_bytes=b''):
         try:
@@ -252,13 +253,29 @@ class DockerTransport:
             image_id, '-I', '-B', '-u', '-',
         ]
 
-    def cleanup(self, name):
-        if not re.fullmatch(r'alfha-eval-[0-9a-f]{32}', name):
-            raise IsolationError('Refusing cleanup of an unowned name')
+    def _inspect_created(self, container_id):
+        record = self._created_container
+        if record is None or container_id != record[1]:
+            raise IsolationError('No matching evaluator creation record', category='container_identity_mismatch')
+        args = ['container', 'inspect', container_id]
+        inspection = self.inspected_one(args)
+        config = inspection.get('Config')
+        labels = config.get('Labels') if isinstance(config, dict) else None
+        claims = [(key, value) for key, value in labels.items()
+                  if key.casefold() == 'alfha.execution'] if isinstance(labels, dict) else []
+        if (inspection.get('Id') != container_id or inspection.get('Name') != '/' + record[0]
+                or claims != [('alfha.execution', 'security-probe')]
+                or any(key.casefold() == 'com.docker.compose.project' for key in labels)):
+            raise IsolationError('Container identity conflicts with evaluator creation record',
+                                 category='container_identity_mismatch', operation=args, evidence=inspection)
+        return inspection
+
+    def cleanup(self, container_id):
         evidence = []
         for _ in range(2):
-            removal = self.command(['rm', '--force', '--volumes', name])
-            absence = self.command(['container', 'inspect', name])
+            self._inspect_created(container_id)
+            removal = self.command(['rm', '--force', '--volumes', container_id])
+            absence = self.command(['container', 'inspect', container_id])
             evidence.append({'remove': removal, 'inspect': absence})
             if (not absence['timed_out'] and not absence['output_truncated'] and not absence['io_incomplete'] and
                     absence['returncode'] != 0 and
@@ -284,6 +301,8 @@ class DockerTransport:
     def _run_controlled(self, program):
         if not isinstance(program, str) or len(program.encode('utf-8')) > 100_000:
             raise IsolationError('Controlled program exceeds input limit')
+        if self._created_container is not None:
+            raise IsolationError('An evaluator creation record is already active')
         identity = self.preflight()
         name = 'alfha-eval-' + uuid.uuid4().hex
         result = {'status': 'transport_error', 'container_name': name, 'container_id': None,
@@ -294,8 +313,13 @@ class DockerTransport:
             if created['returncode'] != 0 or created['timed_out'] or created['output_truncated'] or created['io_incomplete']:
                 raise IsolationError('Container creation failed: ' + created['stderr'][:500],
                                      category='creation_transport_error', operation=['create'], evidence=created)
-            result['container_id'] = created['stdout'].strip()
-            inspection = self.inspected_one(['container', 'inspect', name])
+            container_id = created['stdout'].strip()
+            if not re.fullmatch(r'[a-f0-9]{64}', container_id):
+                raise IsolationError('Create did not return a full container ID',
+                                     category='container_identity_mismatch', operation=['create'], evidence=created)
+            self._created_container = (name, container_id)
+            result['container_id'] = container_id
+            inspection = self._inspect_created(container_id)
             errors = validate_inspection(inspection, identity['image_id'])
             # Command and image environment are also checked before START.
             config = inspection.get('Config', {})
@@ -312,20 +336,21 @@ class DockerTransport:
             result['inspection'] = inspection
             if errors:
                 raise IsolationError('Effective container policy mismatch: ' + '; '.join(errors),
-                                     category='policy_mismatch', operation=['container', 'inspect', name],
+                                     category='policy_mismatch', operation=['container', 'inspect', container_id],
                                      evidence={'errors': list(errors), 'inspection': inspection})
-            attached = self.command(['start', '--attach', '--interactive', name],
+            attached = self.command(['start', '--attach', '--interactive', container_id],
                                     timeout=self.policy.wall_seconds, input_bytes=program.encode('utf-8'))
             result.update(stdout=attached['stdout'], stderr=attached['stderr'],
                           timed_out=attached['timed_out'], output_truncated=attached['output_truncated'],
                           duration_seconds=attached['duration_seconds'], io_incomplete=attached['io_incomplete'])
             if attached['timed_out'] or attached['output_truncated'] or attached['io_incomplete']:
-                result['kill_result'] = self.command(['kill', name])
-            state = self.inspected_one(['container', 'inspect', name]).get('State')
+                self._inspect_created(container_id)
+                result['kill_result'] = self.command(['kill', container_id])
+            state = self._inspect_created(container_id).get('State')
             if (type(state) is not dict or type(state.get('Running')) is not bool or
                     type(state.get('ExitCode')) is not int or type(state.get('Status')) is not str):
                 raise IsolationError('Missing/inconsistent container state', category='metadata_invalid_schema',
-                                     operation=['container', 'inspect', name], evidence=state)
+                                     operation=['container', 'inspect', container_id], evidence=state)
             result['container_state'] = state
             result['exit_status'] = state['ExitCode'] if not state['Running'] else None
             exited = state.get('Status') == 'exited' and not state['Running']
@@ -333,17 +358,19 @@ class DockerTransport:
                                attached['returncode'] == result['exit_status'])
             result['status'] = 'completed' if not attached['io_incomplete'] and exited and consistent_exit else 'transport_error'
             if result['status'] != 'completed':
-                result['failure'] = {'category': 'execution_state_inconsistent', 'operation': ['start', name],
+                result['failure'] = {'category': 'execution_state_inconsistent', 'operation': ['start', container_id],
                                      'evidence': {'attached': attached, 'state': state}}
         except Exception as exc:
             result['error'] = f'{type(exc).__name__}: {exc}'
             result['failure'] = getattr(exc, 'failure', {'category': 'unclassified', 'message': str(exc)})
         finally:
             try:
-                result['cleanup'] = self.cleanup(name)
+                result['cleanup'] = self.cleanup(result['container_id'])
             except Exception as exc:
                 self.poisoned = True
                 result['cleanup'] = {'status': 'unverified', 'verified_absent': False, 'error': str(exc)}
+            finally:
+                self._created_container = None
             if not result['cleanup']['verified_absent']:
                 result['status'] = 'transport_error'
                 result.setdefault('failure', {'category': 'cleanup_unverified', 'evidence': result['cleanup']})

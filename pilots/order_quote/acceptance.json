@@ -1,0 +1,290 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "price_order",
+  "parameters": [
+    "lines",
+    "discount_cents",
+    "shipping_cents",
+    "free_shipping_cents"
+  ],
+  "static_requirements": [
+    "Exactly one module-level function with exact signature; no imports/helpers or extra top-level statements",
+    "Replace full selected function; preserve README and all outside bytes",
+    "AST parsing and compilation without execution; no remaining scaffold raise",
+    "Return, computations and branches present; these observations are not behavioral proof"
+  ],
+  "functional_requirements": [
+    "Exact five result keys and integer values; Boolean values are not integers for grading",
+    "All fixed expected values match, including discount cap and post-discount shipping threshold",
+    "All nested input arguments unchanged after each call"
+  ],
+  "tests": [
+    {
+      "id": "empty",
+      "args": [
+        [],
+        0,
+        500,
+        2000
+      ],
+      "expected": {
+        "units": 0,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "empty_discount",
+      "args": [
+        [],
+        500,
+        500,
+        2000
+      ],
+      "expected": {
+        "units": 0,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "multiple_lines",
+      "args": [
+        [
+          {
+            "unit_cents": 100,
+            "quantity": 3
+          },
+          {
+            "unit_cents": 250,
+            "quantity": 2
+          }
+        ],
+        100,
+        120,
+        1000
+      ],
+      "expected": {
+        "units": 5,
+        "subtotal_cents": 800,
+        "discount_cents": 100,
+        "shipping_cents": 120,
+        "total_cents": 820
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "exact_threshold",
+      "args": [
+        [
+          {
+            "unit_cents": 500,
+            "quantity": 2
+          }
+        ],
+        0,
+        150,
+        1000
+      ],
+      "expected": {
+        "units": 2,
+        "subtotal_cents": 1000,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 1000
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "discount_crosses_threshold",
+      "args": [
+        [
+          {
+            "unit_cents": 500,
+            "quantity": 2
+          }
+        ],
+        1,
+        150,
+        1000
+      ],
+      "expected": {
+        "units": 2,
+        "subtotal_cents": 1000,
+        "discount_cents": 1,
+        "shipping_cents": 150,
+        "total_cents": 1149
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "discount_capped",
+      "args": [
+        [
+          {
+            "unit_cents": 200,
+            "quantity": 2
+          }
+        ],
+        999,
+        75,
+        100
+      ],
+      "expected": {
+        "units": 2,
+        "subtotal_cents": 400,
+        "discount_cents": 400,
+        "shipping_cents": 75,
+        "total_cents": 75
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "zero_threshold",
+      "args": [
+        [
+          {
+            "unit_cents": 100,
+            "quantity": 1
+          }
+        ],
+        100,
+        75,
+        0
+      ],
+      "expected": {
+        "units": 1,
+        "subtotal_cents": 100,
+        "discount_cents": 100,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "zero_quantities",
+      "args": [
+        [
+          {
+            "unit_cents": 999,
+            "quantity": 0
+          },
+          {
+            "unit_cents": 5,
+            "quantity": 0
+          }
+        ],
+        3,
+        75,
+        100
+      ],
+      "expected": {
+        "units": 0,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 0,
+        "total_cents": 0
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "zero_price_positive_units",
+      "args": [
+        [
+          {
+            "unit_cents": 0,
+            "quantity": 2
+          }
+        ],
+        0,
+        75,
+        100
+      ],
+      "expected": {
+        "units": 2,
+        "subtotal_cents": 0,
+        "discount_cents": 0,
+        "shipping_cents": 75,
+        "total_cents": 75
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "duplicate_lines",
+      "args": [
+        [
+          {
+            "unit_cents": 200,
+            "quantity": 1
+          },
+          {
+            "unit_cents": 200,
+            "quantity": 2
+          }
+        ],
+        50,
+        20,
+        600
+      ],
+      "expected": {
+        "units": 3,
+        "subtotal_cents": 600,
+        "discount_cents": 50,
+        "shipping_cents": 20,
+        "total_cents": 570
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "below_threshold",
+      "args": [
+        [
+          {
+            "unit_cents": 99,
+            "quantity": 1
+          }
+        ],
+        0,
+        1,
+        100
+      ],
+      "expected": {
+        "units": 1,
+        "subtotal_cents": 99,
+        "discount_cents": 0,
+        "shipping_cents": 1,
+        "total_cents": 100
+      },
+      "preserve_inputs": true
+    },
+    {
+      "id": "free_shipping_fee_zero",
+      "args": [
+        [
+          {
+            "unit_cents": 125,
+            "quantity": 4
+          }
+        ],
+        100,
+        0,
+        999
+      ],
+      "expected": {
+        "units": 4,
+        "subtotal_cents": 500,
+        "discount_cents": 100,
+        "shipping_cents": 0,
+        "total_cents": 400
+      },
+      "preserve_inputs": true
+    }
+  ],
+  "candidate_execution_authorized": false
+}

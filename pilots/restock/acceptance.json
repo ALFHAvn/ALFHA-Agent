@@ -1,0 +1,218 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "plan_restock",
+  "parameters": [
+    "items"
+  ],
+  "static_requirements": [
+    "Exact single whole-function signature and return; no imports/helpers/module additions",
+    "Build all three output fields and per-record shortages; no remaining stub",
+    "Parsing and compilation without execution; original README preserved"
+  ],
+  "functional_requirements": [
+    "Exact output keys and integer types; Boolean is not an integer for grading",
+    "Ordered distinct output records, including duplicates and zero-cost shortages",
+    "All nested inputs unchanged; output list/dictionaries fresh, not aliased to input"
+  ],
+  "tests": [
+    {
+      "id": "empty",
+      "args": [
+        []
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "sufficient",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 6,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "exact",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 4,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "one",
+      "args": [
+        [
+          {
+            "sku": " A \u6771\u4eac ",
+            "stock": 2,
+            "target": 5,
+            "unit_cents": 17
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": " A \u6771\u4eac ",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 51
+      }
+    },
+    {
+      "id": "mixed",
+      "args": [
+        [
+          {
+            "sku": "B",
+            "stock": 0,
+            "target": 2,
+            "unit_cents": 11,
+            "metadata": {
+              "keep": [
+                1
+              ]
+            }
+          },
+          {
+            "sku": "skip",
+            "stock": 9,
+            "target": 2,
+            "unit_cents": 100
+          },
+          {
+            "sku": "A",
+            "stock": 1,
+            "target": 4,
+            "unit_cents": 7
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "B",
+            "units": 2
+          },
+          {
+            "sku": "A",
+            "units": 3
+          }
+        ],
+        "total_units": 5,
+        "cost_cents": 43
+      }
+    },
+    {
+      "id": "duplicate_sku",
+      "args": [
+        [
+          {
+            "sku": "x",
+            "stock": 1,
+            "target": 3,
+            "unit_cents": 5
+          },
+          {
+            "sku": "x",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 9
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "x",
+            "units": 2
+          },
+          {
+            "sku": "x",
+            "units": 1
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 19
+      }
+    },
+    {
+      "id": "zero_cost",
+      "args": [
+        [
+          {
+            "sku": "",
+            "stock": 0,
+            "target": 3,
+            "unit_cents": 0
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "zero_target",
+      "args": [
+        [
+          {
+            "sku": "z",
+            "stock": 0,
+            "target": 0,
+            "unit_cents": 80
+          },
+          {
+            "sku": "v",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 6
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "v",
+            "units": 1
+          }
+        ],
+        "total_units": 1,
+        "cost_cents": 6
+      }
+    }
+  ]
+}

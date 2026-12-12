@@ -1,0 +1,23 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "static_requirements": [
+    "Both owned functions change, parse and compile, preserving their exact signatures",
+    "Only the two selected regions change, with no new definitions, imports or module statements",
+    "The existing coverage merger and report pipeline match their original bytes"
+  ],
+  "functional_requirements": [
+    "Check exact typed clipping results and final usage_report results independently",
+    "Verify the clipping output list and pairs are fresh and preserve the original nested intervals",
+    "Verify summarize_usage returns a fresh dictionary and preserves the input summary and its nested data"
+  ],
+  "cases": [
+    {"id": "empty", "args": [[], 0, 8], "clipped": [], "report": {"windows": [], "metrics": {"covered_ticks": 0, "idle_ticks": 8, "utilization_basis_points": 0}}},
+    {"id": "touches_boundaries_only", "args": [[[-4, 0], [5, 9]], 0, 5], "clipped": [], "report": {"windows": [], "metrics": {"covered_ticks": 0, "idle_ticks": 5, "utilization_basis_points": 0}}},
+    {"id": "clips_both_ends_preserves_gap", "args": [[[-4, 2], [3, 8]], 0, 5], "clipped": [[0, 2], [3, 5]], "report": {"windows": [[0, 2], [3, 5]], "metrics": {"covered_ticks": 4, "idle_ticks": 1, "utilization_basis_points": 8000}}},
+    {"id": "overlaps_duplicates_and_touching", "args": [[[-3, 2], [0, 2], [2, 4], [3, 7]], 0, 5], "clipped": [[0, 2], [0, 2], [2, 4], [3, 5]], "report": {"windows": [[0, 5]], "metrics": {"covered_ticks": 5, "idle_ticks": 0, "utilization_basis_points": 10000}}},
+    {"id": "one_third_truncates", "args": [[[1, 2]], 0, 3], "clipped": [[1, 2]], "report": {"windows": [[1, 2]], "metrics": {"covered_ticks": 1, "idle_ticks": 2, "utilization_basis_points": 3333}}},
+    {"id": "one_window_spans_report", "args": [[[-2, 11]], 1, 9], "clipped": [[1, 9]], "report": {"windows": [[1, 9]], "metrics": {"covered_ticks": 8, "idle_ticks": 0, "utilization_basis_points": 10000}}},
+    {"id": "negative_bounds_and_multiple_gaps", "args": [[[-9, -4], [-3, -1], [1, 6]], -6, 3], "clipped": [[-6, -4], [-3, -1], [1, 3]], "report": {"windows": [[-6, -4], [-3, -1], [1, 3]], "metrics": {"covered_ticks": 6, "idle_ticks": 3, "utilization_basis_points": 6666}}},
+    {"id": "large_span_nearly_full", "args": [[[-2, 9007199254740992]], 0, 9007199254740993], "clipped": [[0, 9007199254740992]], "report": {"windows": [[0, 9007199254740992]], "metrics": {"covered_ticks": 9007199254740992, "idle_ticks": 1, "utilization_basis_points": 9999}}}
+  ]
+}

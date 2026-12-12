@@ -1,0 +1,174 @@
+{
+  "status": "independent_future_acceptance_not_execution_authority",
+  "new_cases": [
+    {
+      "id": "mixed_case_title_only",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        "aLpHa"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "[ ] b  Alpha plan \n[x] c ALPHAbet\n",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "search_and_pending",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--pending",
+        "--search",
+        "aLpHa"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "[ ] b  Alpha plan \n",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "query_spaces_are_literal",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        " Alpha "
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "[ ] b  Alpha plan \n",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "empty_query_matches_all",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        ""
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "[ ] b  Alpha plan \n[x] c ALPHAbet\n[ ] alpha Other\n[ ] d Beta\n",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "no_match",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        "zzz"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "empty_storage",
+      "initial_storage_utf8": "[]\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        "alpha"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "absent_storage",
+      "initial_storage_utf8": null,
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        "alpha"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 0,
+      "expected_stdout": "",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "invalid_shape",
+      "initial_storage_utf8": "{}\n",
+      "arguments_after_fixed_file_option": [
+        "list",
+        "--search",
+        "alpha"
+      ],
+      "oracle": "fixed_output",
+      "expected_return_code": 2,
+      "expected_stdout": "Task storage must contain a JSON list\n",
+      "expected_stderr": "",
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "preserve_add",
+      "initial_storage_utf8": "[\n  {\n    \"id\": \"b\",\n    \"title\": \" Alpha plan \",\n    \"completed\": false,\n    \"extra\": {\n      \"priority\": 2\n    }\n  },\n  {\n    \"id\": \"c\",\n    \"title\": \"ALPHAbet\",\n    \"completed\": true\n  },\n  {\n    \"id\": \"alpha\",\n    \"title\": \"Other\",\n    \"completed\": false\n  },\n  {\n    \"id\": \"d\",\n    \"title\": \"Beta\",\n    \"completed\": false\n  }\n]\n",
+      "arguments_after_fixed_file_option": [
+        "add",
+        "New task"
+      ],
+      "oracle": "add_consistent_uuid",
+      "expected_return_code": 0,
+      "expected_stderr": "",
+      "require_unchanged_bytes": false,
+      "stdout_pattern": "^Added: ([0-9a-f]{32})\\n$",
+      "expected_existing_tasks": [
+        {
+          "id": "b",
+          "title": " Alpha plan ",
+          "completed": false,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "c",
+          "title": "ALPHAbet",
+          "completed": true
+        },
+        {
+          "id": "alpha",
+          "title": "Other",
+          "completed": false
+        },
+        {
+          "id": "d",
+          "title": "Beta",
+          "completed": false
+        }
+      ],
+      "expected_appended_fields": {
+        "title": "New task",
+        "completed": false
+      },
+      "id_rule": "New stored ID equals the single stdout capture; exactly one task appended; all existing data/order preserved"
+    }
+  ],
+  "existing_pending_cases_path": "pilots/task_manager/pending_cli_cases.json",
+  "existing_pending_cases_sha256": "f45a84ee1ccf9e1a5a8fa591eef348690bbc7a0b720947235a1b0d63ad78f678",
+  "static_requirements": [
+    "complete main(argv=None) preserved",
+    "--search registered only for list",
+    "case-insensitive title matching and literal query spaces",
+    "AND with pending",
+    "no listing writes",
+    "preserved add/complete/error behavior",
+    "only authorized region changed"
+  ],
+  "functional_execution_authorized": false,
+  "worker_binding": "Not implemented; exact candidate review and separate approvals required"
+}
