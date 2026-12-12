@@ -1,4 +1,5 @@
 """Resource-gated, serialized trusted regression runner; never runs live evals."""
+import argparse
 import sys
 import unittest
 from resource_readiness import check_readiness, workload_guard
@@ -18,15 +19,29 @@ MODULES = ('test_agent tests.test_evaluation_controller tests.test_benchmark_rep
     'tests.test_task_manager_coder_storage_profile tests.test_task_manager_search_plan '
     'tests.test_task_manager_search_profile tests.test_task_manager_rename_profile tests.test_task_manager_complete_profile tests.test_stats_owned_preparation tests.test_regression_check').split()
 
+PUBLIC_SMOKE_TESTS = (
+    'tests.test_regression_check',
+    'tests.test_tool_protocol.SDKContractTests',
+    'tests.test_review_checklist',
+    'tests.test_storage_scope_prototype',
+    'tests.test_region_transport',
+)
 
-def main():
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--public-smoke', action='store_true',
+                        help='Run offline smoke checks using only files in the public snapshot.')
+    args = parser.parse_args(argv)
     with workload_guard('regression'):
         readiness = check_readiness('regression')
         if not readiness['ready']:
             print('Regression preflight failed: ' + '; '.join(readiness['errors']))
             return 2
         print('Regression resource preflight passed; snapshot is not sustained stability proof.', flush=True)
-        result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(MODULES))
+        names = PUBLIC_SMOKE_TESTS if args.public_smoke else MODULES
+        suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
         return 0 if result.wasSuccessful() else 1
 
 

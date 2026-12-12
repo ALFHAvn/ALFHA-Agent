@@ -76,11 +76,16 @@ This publication includes the reorganized source and workflow guides. Machine-bo
 
 ## Development
 
-Run the trusted regression suite from the repository root:
+Run the offline smoke checks from the repository root:
 
 ```powershell
-.venv\Scripts\python.exe -B -m regression_check
+.venv\Scripts\python.exe -B -m regression_check --public-smoke
 ```
+
+This checks test discovery, tool schemas, review diagnostics, and mocked
+transport behavior with the files included in the public snapshot. The
+full regression command, `python -B -m regression_check`, also requires the
+local benchmark plans described above.
 
 Regression tests run behind a resource check. Live generation needs at least
 4 GiB of available RAM and 10 GiB of Windows commit headroom. Regression and
