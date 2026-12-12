@@ -163,7 +163,7 @@ policy or mock tests substitutes for these checks.
 
 ## Regression tests
 
-    .venv\Scripts\python.exe -m unittest -v test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend
+    .venv\Scripts\python.exe -m unittest -v test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend
 
 Baseline: 45 tests passed. Final regression run: **64/64 passed**, including 19 new
 backend-specific tests. The verification-report CLI also ran and returned blocked;

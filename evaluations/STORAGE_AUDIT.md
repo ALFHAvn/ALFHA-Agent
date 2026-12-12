@@ -1,6 +1,6 @@
 # Read-only project storage audit — 2026-10-23
 
-Root: `E:\Project\ALFHA-Agent`. Measurement followed the approved two-request
+Root: `[local path redacted]`. Measurement followed the approved two-request
 Step 45 comparison, its regression tests and final staging checks.
 
 **Approximately 405.9 MiB (425.6 decimal MB), 2,469 files.** The largest component

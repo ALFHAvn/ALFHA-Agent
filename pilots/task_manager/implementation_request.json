@@ -1,0 +1,11 @@
+{
+  "description": "Implementation-only review phase. Implement complete_task(path, task_id) in storage.py, preserving the module-level signature and existing APIs. Match an exact case-sensitive unique ID, set only completed=True, preserve title, unknown fields, unrelated tasks and order, and persist through the existing JSON helpers before returning True. Return True for repeated completion with unchanged state. Return False for missing IDs, including absent storage, without modifying or creating storage. Propagate invalid-storage errors without overwriting data. Replace the whole selected function with a module-level definition starting at column zero; do not indent it into add_task. Other supplied files are read-only context. README describes the larger pilot, but test authoring is deferred in this phase: do not edit tests, imports elsewhere, README or main.py. No new files, dependencies, execution or source application. Produce an isolated implementation diff for human review only. Existing tests do not verify the new feature and must not be claimed to have run.",
+  "authorized_files": {
+    "main.py": ["read"],
+    "storage.py": ["read", "modify"],
+    "test_storage.py": ["read"],
+    "README.md": ["read"]
+  },
+  "required_changed_files": ["storage.py"],
+  "validation_requirements": {"static": true, "docker_execution": false}
+}

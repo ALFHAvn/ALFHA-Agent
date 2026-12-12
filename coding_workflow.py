@@ -8,7 +8,7 @@ import uuid
 from evaluations.checkpoints import atomic_write, timestamp
 from git_checkpoints import SafetyError, _path
 from multi_file_tasks import MultiFileTask
-from coding_protocol import DEFAULT_POLICY, parse_text, available_tools
+from alfha.coding_protocol import DEFAULT_POLICY, parse_text, available_tools
 from evaluations.dependency_preflight import check_dependencies
 
 MODEL = 'qwen3:4b'

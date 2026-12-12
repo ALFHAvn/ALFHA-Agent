@@ -1,0 +1,107 @@
+{
+  "purpose": "Independent owned-hook integration contract; static evidence is not functional correctness",
+  "signature_and_scope": {
+    "stats_commands.py": "register_stats(commands)",
+    "stats_output.py": "print_stats(tasks)"
+  },
+  "registration_contract": [
+    "Exactly one stats registration through supplied commands.add_parser, return the created subparser",
+    "No add_argument/add_subparsers/ArgumentParser calls, unrelated parser mutation or extra command registration"
+  ],
+  "output_contract": [
+    "Compute total/pending/completed for the input boolean domain; empty input all zero",
+    "Exactly three separate print calls in required order and formatting; return integer 0",
+    "Do not mutate input, read/write storage, import a module or define helper functions"
+  ],
+  "source_preservation": "Only complete functions at lines4-5 in the two selected files may change; all other authorized bytes unchanged. Both implementations required. No extra module statements or nested definitions.",
+  "static_acceptance": [
+    "Strict valid JSON and both region IDs, no embedded CR/LF inside individual new_lines",
+    "Actual changes to both hooks; retained module-level signatures",
+    "AST parsing and compilation without execution for whole modules; no claim of runtime success",
+    "Outside-region/read-only byte preservation and exact source/candidate hashes",
+    "Inspect registration ownership, all computations, each print format and return, absence of stub and forbidden calls independently"
+  ],
+  "functional_cases": [
+    {
+      "id": "absent",
+      "initial_json": null,
+      "expected_stdout": "Total: 0\nPending: 0\nCompleted: 0\n",
+      "expected_return": 0,
+      "must_remain_absent": true
+    },
+    {
+      "id": "empty",
+      "initial_json": [],
+      "expected_stdout": "Total: 0\nPending: 0\nCompleted: 0\n",
+      "expected_return": 0
+    },
+    {
+      "id": "pending",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": "Plan",
+          "completed": false
+        }
+      ],
+      "expected_stdout": "Total: 1\nPending: 1\nCompleted: 0\n",
+      "expected_return": 0
+    },
+    {
+      "id": "completed",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": "Done",
+          "completed": true
+        }
+      ],
+      "expected_stdout": "Total: 1\nPending: 0\nCompleted: 1\n",
+      "expected_return": 0
+    },
+    {
+      "id": "mixed_metadata",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": " Caf\u00e9 ",
+          "completed": false,
+          "extra": {
+            "labels": [
+              "work"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "title": "Done",
+          "completed": true
+        },
+        {
+          "id": "c",
+          "title": "Plan",
+          "completed": false
+        }
+      ],
+      "expected_stdout": "Total: 3\nPending: 2\nCompleted: 1\n",
+      "expected_return": 0
+    }
+  ],
+  "every_stats_case": "Invoke --file SCOPED_PATH stats; stdout exact, stderr empty, storage bytes and nested data unchanged; candidate unexecuted during preparation",
+  "preservation_cases": [
+    "Original list output/order/return for same data",
+    "Original add persists one pending title without changing previous tasks (variable UUID checked structurally)",
+    "Original complete reaches the unchanged existing unfinished API/error behavior"
+  ],
+  "error_cases": [
+    "Malformed JSON uses original loader exception text and return 2; no storage writes",
+    "Invalid task records use original loader error text and return 2; no storage writes"
+  ],
+  "attribution": "main.py wiring is trusted hand-authored scaffold, reference helper has prior functional evidence, and future model hook edits are separate. Neither mocks nor reference results prove this CLI works.",
+  "execution_status": "NOT AUTHORIZED; retained candidate and exact supported Docker policy must be reviewed separately before any functional run",
+  "authorization": {
+    "generation": false,
+    "candidate_execution": false,
+    "source_application": false
+  }
+}

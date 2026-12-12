@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 import uuid
+from contextlib import closing, nullcontext
 
 from ollama import Client
 from coding_workflow import MODEL, validate_request
@@ -14,12 +15,17 @@ from evaluations.dependency_preflight import check_dependencies
 from git_checkpoints import SafetyError, _source_snapshot
 from multi_file_tasks import MultiFileTask
 from proposal_protocol import (MAX_OPERATIONS, MAX_RESPONSE_BYTES, strict_json,
-                               proposal_schema, proposal_messages, run_proposals)
+                               proposal_schema, review_messages, REVIEW_PROMPT_VERSION, run_proposals)
 from resource_readiness import check_readiness, workload_guard
+from alfha.review_generation import (settings, request_metrics, response_metrics,
+                               completion_problem, TIMEOUT_SECONDS)
+from httpx import TimeoutException
+from alfha.review_acceptance import assessment
 
 
-def run_review(request, *, chat_fn=None):
+def run_review(request, *, chat_fn=None, generation_profile='standard'):
     request = validate_request(request)
+    generation_settings = settings(generation_profile)
     schema = proposal_schema(request, allow_line_arrays=True)['oneOf'][1]
     if any('read' not in ops for ops in request['authorized_files'].values()):
         raise SafetyError('Review files require explicit read permission')
@@ -36,7 +42,9 @@ def run_review(request, *, chat_fn=None):
               'starting_commit': None, 'ready_for_human_review': False,
               'source_application': False, 'candidate_execution': 'disabled',
               'functional_correctness': 'not_tested', 'workspace_discarded': True,
-              'prompt_version': 'v2-exact-source-lines-1', 'report_path': str(output)}
+              'prompt_version': REVIEW_PROMPT_VERSION, 'report_path': str(output),
+              'generation_profile': generation_profile, 'failure_domain': None,
+              'timeout_seconds': TIMEOUT_SECONDS, 'timeout_kind': 'HTTP operation timeout; not total wall deadline'}
     before, inspection = None, None
     def save():
         report['checkpoint_utc'] = timestamp(); atomic_write(output, report)
@@ -56,6 +64,7 @@ def run_review(request, *, chat_fn=None):
             # erase evidence of a user-supplied junction/symlink root.
             inspection = MultiFileTask.prepare(source, list(request['authorized_files']))
             before = copy.deepcopy(inspection.starting_snapshot)
+            report['starting_source_snapshot'] = copy.deepcopy(before)
             source = inspection.source
             report['workspace_discarded'] = False
             report['inspection_workspace'] = str(inspection.workspace)
@@ -66,29 +75,45 @@ def run_review(request, *, chat_fn=None):
             report['workspace_discarded'] = True
             if _source_snapshot(source) != before:
                 raise SafetyError('Source changed during inspection; no generation authorized')
-            messages = proposal_messages(request, contents, allow_line_arrays=True, include_source_lines=True)
+            messages = review_messages(request, contents)
             payload = {'model': MODEL, 'stream': False, 'format': schema, 'messages': messages,
-                       'options': {'temperature': 0, 'num_ctx': 8192}}
+                       **copy.deepcopy(generation_settings)}
             if len(json.dumps(payload, ensure_ascii=True).encode()) > MAX_RESPONSE_BYTES:
                 raise SafetyError('Authorized context exceeds the 65536-byte review request limit')
             report['payload'] = payload
+            report['request_metrics'] = request_metrics(payload)
             report['resource_before_generation'] = check_readiness('generation'); save()
             if not report['resource_before_generation']['ready']:
                 report['status'] = 'resource_rejected'
                 report['errors'].extend(report['resource_before_generation']['errors']); return report
             if _source_snapshot(source) != before:
                 raise SafetyError('Source changed before generation')
-            chat = chat_fn if chat_fn is not None else Client(host='http://127.0.0.1:11434',
-                timeout=180, trust_env=False, follow_redirects=False).chat
-            report.update(status='generating', model_requests=1); save()
-            start = time.monotonic()
-            try:
-                response = chat(**copy.deepcopy(payload))
-            finally:
-                report['response_seconds'] = time.monotonic() - start
+            client_scope = nullcontext(None) if chat_fn is not None else closing(Client(
+                host='http://127.0.0.1:11434', timeout=TIMEOUT_SECONDS,
+                trust_env=False, follow_redirects=False))
+            with client_scope as owned_client:
+                chat = chat_fn if chat_fn is not None else owned_client.chat
+                report.update(status='generating', model_requests=1); save()
+                start = time.monotonic()
+                try:
+                    response = chat(**copy.deepcopy(payload))
+                except TimeoutException:
+                    report['failure_domain'] = 'generation_transport_timeout'
+                    report['server_cancellation_verified'] = False
+                    raise
+                except Exception:
+                    report['failure_domain'] = 'generation_request_failure'
+                    raise
+                finally:
+                    report['response_seconds'] = time.monotonic() - start
             report['raw_response'] = response.model_dump(mode='json'); save()
+            report['response_metrics'] = response_metrics(report['raw_response'])
             text = response.message.content or ''
             report['raw_content'] = text
+            problem = completion_problem(report['raw_response'], generation_profile)
+            if problem:
+                report['failure_domain'] = 'generation_incomplete'
+                raise SafetyError(problem)
             report['resource_after_response'] = check_readiness('regression'); save()
             if not report['resource_after_response']['ready']:
                 report['status'] = 'resource_rejected'
@@ -139,6 +164,7 @@ def run_review(request, *, chat_fn=None):
             report['ready_for_human_review'] = False
         if not report['ready_for_human_review']:
             report['incomplete_work'].append('Request incomplete or rejected; inspect errors, missing changes and validation')
+        report['review_assessment'] = assessment(report)
         report['completed_utc'] = timestamp(); save()
     return report
 
@@ -146,6 +172,7 @@ def run_review(request, *, chat_fn=None):
 def display_review(report, emit=print):
     emit('Review only: original files are never updated; functional tests did not run.')
     emit(f"Status: {report['status']}; ready for human review: {report['ready_for_human_review']}")
+    emit('Assessment: ' + json.dumps(assessment(report)))
     emit(f"Operations: {report['budget_used']}/{report['budget']}")
     emit(report['combined_diff'] or '(No staged diff)')
     for item in report['rejected_changes']:
@@ -156,12 +183,15 @@ def display_review(report, emit=print):
     emit('Missing required changes: ' + json.dumps(report.get('missing_required_changes', [])))
     emit('Staging discarded: ' + str(report['workspace_discarded']))
     emit('Preserved report: ' + report['report_path'])
+    emit('Reopen the saved diff without generation:')
+    emit('.venv\\Scripts\\python.exe -B -m review_report "' + report['report_path'] + '" --diff')
 
 
-def main(input_fn=input, emit=print):
+def main(input_fn=input, emit=print, *, generation_profile='standard'):
     """Explicit human opt-in; a CLI invocation grants no candidate execution."""
     emit('ALFHA structured review: existing tracked text files only; no source application.')
     try:
+        emit('Generation profile: ' + generation_profile + ' ' + json.dumps(settings(generation_profile)))
         source = input_fn('Absolute Git repository root: ').strip()
         description = input_fn('Coding request: ').strip()
         files = {}
@@ -180,11 +210,22 @@ def main(input_fn=input, emit=print):
         emit('Exact file authorization: ' + json.dumps(files))
         if input_fn('Generate exactly one local review proposal? Type yes: ').strip() != 'yes':
             emit('Cancelled; no generation or staging.'); return 0
-        report = run_review(request); display_review(report, emit)
+        report = run_review(request, generation_profile=generation_profile); display_review(report, emit)
         return 0 if report['ready_for_human_review'] else 2
     except (SafetyError, ValueError, OSError, EOFError, KeyboardInterrupt) as exc:
         emit('Review stopped: ' + str(exc)); return 2
 
 
+def cli(argv=None):
+    """Explicit profile selection; parsing/help never starts generation."""
+    import argparse
+    from alfha.review_generation import PROFILES
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--generation-profile', choices=PROFILES, default='standard',
+                        help='Opt-in generation settings; standard remains the default')
+    args = parser.parse_args(argv)
+    return main(generation_profile=args.generation_profile)
+
+
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(cli())

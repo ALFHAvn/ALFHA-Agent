@@ -1,0 +1,67 @@
+{
+  "status": "proposed_requires_explicit_preload_approval",
+  "purpose": "Measure resident Qwen3 resource headroom without generating a coding response",
+  "expected_ollama_version": "0.40.11",
+  "expected_model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "maximum_preload_requests": 1,
+  "maximum_coding_requests": 0,
+  "retries": 0,
+  "endpoint": "http://127.0.0.1:11434/api/chat",
+  "method": "POST",
+  "payload": {
+    "model": "qwen3:4b",
+    "messages": [],
+    "stream": false,
+    "keep_alive": "60s",
+    "options": {"num_ctx": 8192}
+  },
+  "request_deadline_seconds": 30,
+  "response_byte_limit": 65536,
+  "required_preflight": [
+    "Explicit one-time approval for this preload, separate from coding generation",
+    "Existing generation workload exclusion and unchanged RAM/commit checks pass",
+    "Installed Ollama version and model digest match",
+    "Read-only /api/ps inventory is definitive and no model is resident",
+    "Frozen coding plan and source hashes remain unchanged"
+  ],
+  "required_response": {
+    "model": "qwen3:4b",
+    "done": true,
+    "done_reason": "load",
+    "assistant_content_empty": true,
+    "thinking_absent_or_empty": true,
+    "generation_counters_if_present_must_be_zero": true
+  },
+  "post_load_checks": [
+    "Read-only /api/ps reports expected model digest and context_length=8192",
+    "Capture resident memory/process observations and run unchanged generation readiness check",
+    "Report failed readiness without generating anything or retrying the preload",
+    "Allow requested 60-second idle expiry, then bounded read-only inventory verification",
+    "If residency persists or evidence is unavailable, report it; never force-unload or claim cleanup"
+  ],
+  "maximum_post_load_observation_seconds": 90,
+  "maximum_readonly_inventory_calls_after_preflight": 6,
+  "readonly_inventory_call_deadline_seconds": 3,
+  "stop_on": [
+    "Preflight failure",
+    "Unexpected response or nonempty generated content",
+    "Timeout, transport failure or missing model/context evidence",
+    "Failed resident readiness; only final read-only expiry observation remains permitted"
+  ],
+  "forbidden": [
+    "Coding prompts or generated-code execution",
+    "Source or staging changes",
+    "Model downloads or switching default model",
+    "Persistent keep-alive settings or manual model unload",
+    "Process termination, service restart, pagefile or security changes",
+    "Resource threshold changes or automatic preload retries"
+  ],
+  "authorization_granted": false,
+  "limitations": [
+    "Resident idle readiness does not prove peak inference readiness or stability",
+    "A timeout can leave server-side loading unresolved; read-only inventory must preserve that uncertainty",
+    "Normal expiry is requested, not guaranteed; another client can affect residency",
+    "This is not an ALFHA coding attempt and cannot authorize the two-request coding comparison"
+  ],
+  "documentation": "https://github.com/ollama/ollama/blob/main/docs/api.md#load-a-model-1"
+}

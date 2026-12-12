@@ -85,7 +85,7 @@ output produces no score. Otherwise score is passed_count/planned.
 
 ## Reproduce checks
 
-    .venv\Scripts\python.exe -m unittest -v test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend test_docker_transport test_functional_worker
+    .venv\Scripts\python.exe -m unittest -v test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend tests.test_docker_transport tests.test_functional_worker
 
 Run explicit offline Docker integration (fresh isolation checks run first):
 

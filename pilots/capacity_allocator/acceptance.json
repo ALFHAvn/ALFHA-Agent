@@ -1,0 +1,237 @@
+{
+  "function": "allocate_capacity",
+  "parameters": [
+    "capacities",
+    "demand"
+  ],
+  "tests": [
+    {
+      "id": "empty_zero",
+      "args": [
+        [],
+        0
+      ],
+      "expected": {
+        "allocations": [],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "empty_demand",
+      "args": [
+        [],
+        7
+      ],
+      "expected": {
+        "allocations": [],
+        "remaining": 7
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "zero_demand",
+      "args": [
+        [
+          3,
+          0,
+          5
+        ],
+        0
+      ],
+      "expected": {
+        "allocations": [
+          0,
+          0,
+          0
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "partial_first",
+      "args": [
+        [
+          5,
+          9
+        ],
+        3
+      ],
+      "expected": {
+        "allocations": [
+          3,
+          0
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "ordered_partial",
+      "args": [
+        [
+          2,
+          5,
+          1
+        ],
+        4
+      ],
+      "expected": {
+        "allocations": [
+          2,
+          2,
+          0
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "exact",
+      "args": [
+        [
+          2,
+          3
+        ],
+        5
+      ],
+      "expected": {
+        "allocations": [
+          2,
+          3
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "excess",
+      "args": [
+        [
+          2,
+          3
+        ],
+        9
+      ],
+      "expected": {
+        "allocations": [
+          2,
+          3
+        ],
+        "remaining": 4
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "zero_slots",
+      "args": [
+        [
+          0,
+          2,
+          0,
+          4
+        ],
+        3
+      ],
+      "expected": {
+        "allocations": [
+          0,
+          2,
+          0,
+          1
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "duplicates",
+      "args": [
+        [
+          2,
+          2,
+          2
+        ],
+        5
+      ],
+      "expected": {
+        "allocations": [
+          2,
+          2,
+          1
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "unsorted",
+      "args": [
+        [
+          4,
+          1,
+          7
+        ],
+        6
+      ],
+      "expected": {
+        "allocations": [
+          4,
+          1,
+          1
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "all_zero",
+      "args": [
+        [
+          0,
+          0
+        ],
+        3
+      ],
+      "expected": {
+        "allocations": [
+          0,
+          0
+        ],
+        "remaining": 3
+      },
+      "input_preserved": true
+    },
+    {
+      "id": "large",
+      "args": [
+        [
+          1000000,
+          2000000
+        ],
+        2500000
+      ],
+      "expected": {
+        "allocations": [
+          1000000,
+          1500000
+        ],
+        "remaining": 0
+      },
+      "input_preserved": true
+    }
+  ],
+  "requirements": {
+    "R1": "Preserve exact function/API/initialization/return and all bytes outside line5; no extra functions, returns, printing or I/O",
+    "R2": "One nonnegative integer allocation per capacity in input order including zeros",
+    "R3": "Greedy allocation bounded by each capacity and then-remaining demand",
+    "R4": "Exact remaining demand, capacity/demand conservation",
+    "R5": "Empty, zero, repeated, unsorted, excess and large-input behavior",
+    "R6": "Input list unchanged; fresh result dictionary and allocations list per call"
+  },
+  "paired_check": "Verify dictionary and allocations-list identities across two calls in one worker namespace; never infer identity from JSON serialization.",
+  "execution_authorized": false,
+  "execution_registry_available": false,
+  "attribution": "Trusted scaffold supplies API, local initialization and returned container; a successful model response would establish only the computational core, not independent full-function implementation."
+}

@@ -877,8 +877,11 @@ def cli(argv=None):
     if args == ["--review"]:
         from interactive_review import main as review_main
         return review_main()
+    if args == ["--review-bounded"]:
+        from interactive_review import main as review_main
+        return review_main(generation_profile='bounded-direct')
     if args:
-        print('Usage: python main.py [--review]', file=sys.stderr)
+        print('Usage: python main.py [--review | --review-bounded]', file=sys.stderr)
         return 2
     return main()
 

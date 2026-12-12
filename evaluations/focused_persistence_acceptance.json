@@ -1,0 +1,180 @@
+{
+  "status": "host_only_future_functional_acceptance_not_execution_authority",
+  "origin": "Unchanged existing nine Task Manager storage cases",
+  "provider_sha256": "7e83cbb2132acfcb4d9ac21805d167b812fcbc4bba3d0840fbc53132f4f6e2bd",
+  "maximum_jobs": 9,
+  "maximum_direct_calls": 11,
+  "cases": [
+    {
+      "id": "complete",
+      "ids": [
+        "b"
+      ],
+      "expected": [
+        {
+          "id": "b",
+          "title": " Keep spaces ",
+          "completed": true,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "Exact",
+          "title": "Other",
+          "completed": false
+        }
+      ],
+      "error": null,
+      "unchanged_bytes": false,
+      "fixture_b64": "WwogIHsKICAgICJpZCI6ICJiIiwKICAgICJ0aXRsZSI6ICIgS2VlcCBzcGFjZXMgIiwKICAgICJjb21wbGV0ZWQiOiBmYWxzZSwKICAgICJleHRyYSI6IHsKICAgICAgInByaW9yaXR5IjogMgogICAgfQogIH0sCiAgewogICAgImlkIjogIkV4YWN0IiwKICAgICJ0aXRsZSI6ICJPdGhlciIsCiAgICAiY29tcGxldGVkIjogZmFsc2UKICB9Cl0K"
+    },
+    {
+      "id": "repeated",
+      "ids": [
+        "b",
+        "b",
+        "b"
+      ],
+      "expected": [
+        {
+          "id": "b",
+          "title": " Keep spaces ",
+          "completed": true,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "Exact",
+          "title": "Other",
+          "completed": false
+        }
+      ],
+      "error": null,
+      "unchanged_bytes": false,
+      "fixture_b64": "WwogIHsKICAgICJpZCI6ICJiIiwKICAgICJ0aXRsZSI6ICIgS2VlcCBzcGFjZXMgIiwKICAgICJjb21wbGV0ZWQiOiBmYWxzZSwKICAgICJleHRyYSI6IHsKICAgICAgInByaW9yaXR5IjogMgogICAgfQogIH0sCiAgewogICAgImlkIjogIkV4YWN0IiwKICAgICJ0aXRsZSI6ICJPdGhlciIsCiAgICAiY29tcGxldGVkIjogZmFsc2UKICB9Cl0K"
+    },
+    {
+      "id": "already_complete",
+      "ids": [
+        "b"
+      ],
+      "expected": [
+        {
+          "id": "b",
+          "title": " Keep spaces ",
+          "completed": true,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "Exact",
+          "title": "Other",
+          "completed": false
+        }
+      ],
+      "error": null,
+      "unchanged_bytes": false,
+      "fixture_b64": "WwogIHsKICAgICJpZCI6ICJiIiwKICAgICJ0aXRsZSI6ICIgS2VlcCBzcGFjZXMgIiwKICAgICJjb21wbGV0ZWQiOiB0cnVlLAogICAgImV4dHJhIjogewogICAgICAicHJpb3JpdHkiOiAyCiAgICB9CiAgfSwKICB7CiAgICAiaWQiOiAiRXhhY3QiLAogICAgInRpdGxlIjogIk90aGVyIiwKICAgICJjb21wbGV0ZWQiOiBmYWxzZQogIH0KXQo="
+    },
+    {
+      "id": "missing",
+      "ids": [
+        "missing"
+      ],
+      "expected": [
+        {
+          "id": "b",
+          "title": " Keep spaces ",
+          "completed": false,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "Exact",
+          "title": "Other",
+          "completed": false
+        }
+      ],
+      "error": null,
+      "unchanged_bytes": true,
+      "fixture_b64": "WwogIHsKICAgICJpZCI6ICJiIiwKICAgICJ0aXRsZSI6ICIgS2VlcCBzcGFjZXMgIiwKICAgICJjb21wbGV0ZWQiOiBmYWxzZSwKICAgICJleHRyYSI6IHsKICAgICAgInByaW9yaXR5IjogMgogICAgfQogIH0sCiAgewogICAgImlkIjogIkV4YWN0IiwKICAgICJ0aXRsZSI6ICJPdGhlciIsCiAgICAiY29tcGxldGVkIjogZmFsc2UKICB9Cl0K"
+    },
+    {
+      "id": "case_sensitive",
+      "ids": [
+        "exact"
+      ],
+      "expected": [
+        {
+          "id": "b",
+          "title": " Keep spaces ",
+          "completed": false,
+          "extra": {
+            "priority": 2
+          }
+        },
+        {
+          "id": "Exact",
+          "title": "Other",
+          "completed": false
+        }
+      ],
+      "error": null,
+      "unchanged_bytes": true,
+      "fixture_b64": "WwogIHsKICAgICJpZCI6ICJiIiwKICAgICJ0aXRsZSI6ICIgS2VlcCBzcGFjZXMgIiwKICAgICJjb21wbGV0ZWQiOiBmYWxzZSwKICAgICJleHRyYSI6IHsKICAgICAgInByaW9yaXR5IjogMgogICAgfQogIH0sCiAgewogICAgImlkIjogIkV4YWN0IiwKICAgICJ0aXRsZSI6ICJPdGhlciIsCiAgICAiY29tcGxldGVkIjogZmFsc2UKICB9Cl0K"
+    },
+    {
+      "id": "empty",
+      "ids": [
+        "missing"
+      ],
+      "expected": [],
+      "error": null,
+      "unchanged_bytes": true,
+      "fixture_b64": "W10K"
+    },
+    {
+      "id": "absent",
+      "ids": [
+        "missing"
+      ],
+      "expected": null,
+      "error": null,
+      "unchanged_bytes": true,
+      "fixture_b64": null
+    },
+    {
+      "id": "invalid_json",
+      "ids": [
+        "missing"
+      ],
+      "expected": null,
+      "error": "ValueError",
+      "unchanged_bytes": true,
+      "fixture_b64": "ew=="
+    },
+    {
+      "id": "invalid_shape",
+      "ids": [
+        "missing"
+      ],
+      "expected": null,
+      "error": "ValueError",
+      "unchanged_bytes": true,
+      "fixture_b64": "e30="
+    }
+  ],
+  "static_criteria": [
+    "Complete unchanged complete_task(path, task_id) declaration; AST and compilation without execution",
+    "Only the selected function changes; other helpers/imports/main.py unchanged",
+    "Exact ID matching and True/False/error paths reviewed",
+    "Updated tasks persisted before success, missing/invalid storage free of writes",
+    "Titles/metadata/unrelated tasks/order preserved; repeated completion idempotent"
+  ],
+  "functional_correctness": "not_tested",
+  "candidate_execution_authorized": false
+}

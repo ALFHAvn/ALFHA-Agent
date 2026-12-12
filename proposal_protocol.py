@@ -13,6 +13,25 @@ from multi_file_tasks import MultiFileTask, _text
 
 MAX_OPERATIONS = 6
 MAX_RESPONSE_BYTES = 65536
+REVIEW_PROMPT_VERSION = 'v2-localized-integration-1'
+
+
+def review_messages(request, contents):
+    """Current review-only instructions; historical proposal builders stay unchanged."""
+    messages = proposal_messages(request, contents, allow_line_arrays=True, include_source_lines=True)
+    messages[0]['content'] += (
+        ' Prefer the smallest unique old_lines region that needs replacement. '
+        'Copy it directly from initial_file_lines; never add, remove or normalize blank lines. '
+        'When replacing a function body, provide body statements at the existing indentation; '
+        'do not nest a second same-named def inside that function. '
+        'Implement every requested effect, including persistence through existing helpers. '
+        'Integrate tests with their imports and temporary fixtures. Expected assertions must '
+        'describe the requested updated state, not stale pre-change values. '
+        'Preserve unrelated fields, existing tests and exact requested output whitespace. '
+        'Check these requirements before returning the single proposal; no follow-up request '
+        'or execution is available. This guidance grants no extra files or operations.'
+    )
+    return messages
 
 
 class ProposalValidationError(SafetyError):
@@ -160,9 +179,23 @@ def _line_option(value):
 
 
 def _line_text(value, field):
-    if (type(value) is not list or any(type(line) is not str or '\r' in line or '\n' in line
-                                      for line in value)):
-        raise SafetyError(field + ' must be an array of strings without CR or LF')
+    index = next((i for i, line in enumerate(value)
+                  if type(line) is not str or '\r' in line or '\n' in line), None) if type(value) is list else None
+    if type(value) is not list or index is not None:
+        line = value[index] if index is not None else None
+        lf = line.count('\n') if type(line) is str else 0
+        cr = line.count('\r') if type(line) is str else 0
+        detail = ('; expected a JSON array' if type(value) is not list else
+                  f'; element {index} (zero-based) has {lf} actual LF and {cr} actual CR characters'
+                  if type(line) is str else f'; element {index} (zero-based) is not a string')
+        raise ProposalValidationError({
+            'code': 'invalid_line_array', 'field': field, 'element_index': index,
+            'lf_count': lf, 'cr_count': cr, 'batch_applied': False,
+            'message': field + ' must be an array of strings without CR or LF' + detail +
+                '. Each element represents one source line. For a Python string escape, JSON must '
+                'decode to literal backslash-n, not an embedded line break; separate print statements '
+                'may be simpler when the task permits them. No splitting, unescaping, repair or retry '
+                'was performed; this feedback grants no new request or edit permission.'})
     return '\n'.join(value)
 
 

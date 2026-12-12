@@ -104,11 +104,25 @@ def check_docker_readiness(*, readiness_timeout=DEFAULT_READINESS_TIMEOUT,
             return report
         containers = parse_inventory(result['stdout'])
         report['inventory']['containers'] = containers
-        owned = [r for r in containers if 'alfha' in r['Names'].lower() or 'alfha' in r['Labels'].lower()]
+        owned, ambiguous = [], []
+        for row in containers:
+            name, labels = row['Names'], row['Labels']
+            name_claim = name.strip().casefold().startswith('alfha-eval-')
+            label_claims = labels.casefold().count('alfha.execution')
+            if not name_claim and not label_claims:
+                continue
+            if (re.fullmatch(r'alfha-eval-[0-9a-f]{32}', name) and label_claims == 1
+                    and 'alfha.execution=security-probe' in labels.split(',')
+                    and 'com.docker.compose.project' not in labels.casefold()):
+                owned.append(row)
+            else:
+                ambiguous.append(row)
         report['inventory']['alfha_containers'] = owned
+        report['inventory']['ambiguous_evaluator_containers'] = ambiguous
         report['inventory_status'] = 'verified'
-        report['ready'] = not owned
-        report['status'] = 'ready' if not owned else 'cleanup_required'
+        report['ready'] = not owned and not ambiguous
+        report['status'] = ('ownership_conflict' if ambiguous else
+                            'cleanup_required' if owned else 'ready')
         return report
     except Exception as exc:
         report['status'] = phase + '_evidence_failed'

@@ -1,0 +1,80 @@
+{
+  "purpose": "Independent localized repair criteria, not execution authorization",
+  "attribution": "Existing count_words fixture and owner-localized line, not unfamiliar task or independently discovered defect",
+  "static_checks": [
+    "Exactly one applicable authorized assignment-line edit in count_words.py, no additional statements",
+    "Assignment updates counts[word] at original indentation; signature/dictionary initialization/split/loop/return/outside bytes unchanged",
+    "AST parsing and compilation without execution pass; README unchanged",
+    "Actual cumulative counting must be assessed independently; valid JSON or compilation is not functional success"
+  ],
+  "functional_task": {
+    "id": "count_words",
+    "filename": "count_words.py",
+    "function": "count_words",
+    "parameters": [
+      "text"
+    ],
+    "instruction": "Fix count_words(text) to return a dictionary mapping each case-sensitive whitespace-separated token to its occurrence count. Preserve punctuation in tokens. Empty or whitespace-only strings return an empty dictionary.",
+    "tests": [
+      {
+        "args": [
+          ""
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          " \t\n "
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          "red blue red"
+        ],
+        "expected": {
+          "red": 2,
+          "blue": 1
+        }
+      },
+      {
+        "args": [
+          "Hi hi Hi"
+        ],
+        "expected": {
+          "Hi": 2,
+          "hi": 1
+        }
+      },
+      {
+        "args": [
+          "a\ta\nb"
+        ],
+        "expected": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "args": [
+          "go! go go!"
+        ],
+        "expected": {
+          "go!": 2,
+          "go": 1
+        }
+      }
+    ]
+  },
+  "canonical_manifest_path": "evaluations/functional_cases/tasks.json",
+  "canonical_manifest_sha256": "a2efc3a8a743f84c4cd28fa92777b1d715c70be94056b8252b2dda378a7db135",
+  "baseline_origin": "evaluations/functional_cases/count_words.py",
+  "baseline_origin_sha256": "9fabaffc1f3095adbd04a829df595f0838c14893e285026a4523296e9f996044",
+  "baseline_project_sha256": "9fabaffc1f3095adbd04a829df595f0838c14893e285026a4523296e9f996044",
+  "execution_boundary": "Existing FunctionalHarness count_words contract/six vectors only; candidate still needs separate exact-hash approval, pinned image/readiness/11 fresh probes and runtime verification. No policy/profile/registry extension.",
+  "authorization": {
+    "generation": false,
+    "candidate_execution": false,
+    "source_application": false
+  }
+}

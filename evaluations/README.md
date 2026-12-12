@@ -2,7 +2,7 @@
 
 Run the authorized test suite:
 
-    .venv\Scripts\python.exe -m unittest -v test_agent test_evaluation_controller
+    .venv\Scripts\python.exe -m unittest -v test_agent tests.test_evaluation_controller
 
 Run the live local model benchmark (Ollama must be running):
 

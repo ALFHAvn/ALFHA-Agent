@@ -1,0 +1,11 @@
+{
+  "description": "Add support for marking an existing task as completed. Implement complete_task(path, task_id) in storage.py, preserving existing public signatures and APIs. Match an exact case-sensitive unique ID, set only completed=True, preserve the title and unknown fields, all unrelated tasks and list order, and persist through the existing JSON helpers. Return True for a found task, including repeated completion with unchanged state. Return False for missing IDs, including absent storage, without modifying or creating storage. Propagate invalid-storage errors without overwriting data. In test_storage.py preserve all baseline imports, test class/setup and existing tests, and append deterministic unittest coverage for persisted successful completion, repetition, missing IDs in existing and absent storage, preservation of unrelated tasks/order/title/unknown fields, and invalid JSON error plus byte preservation. New tests must use temporary storage only. Adding a from storage import complete_task import is permitted. No new dependencies, new files, main.py/README.md changes or code/test execution. Prepare changes for isolated review only.",
+  "authorized_files": {
+    "main.py": ["read"],
+    "storage.py": ["read", "modify"],
+    "test_storage.py": ["read", "modify"],
+    "README.md": ["read"]
+  },
+  "required_changed_files": ["storage.py", "test_storage.py"],
+  "validation_requirements": {"static": true, "docker_execution": false}
+}

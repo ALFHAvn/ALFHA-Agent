@@ -1,0 +1,111 @@
+{
+  "purpose": "Independent stats requirements; not authorization or executable tests",
+  "required_signature": "main(argv=None)",
+  "file_scope": {
+    "main.py": [
+      "read",
+      "modify"
+    ],
+    "storage.py": [
+      "read"
+    ],
+    "README.md": [
+      "read"
+    ]
+  },
+  "region": {
+    "filename": "main.py",
+    "start_line": 8,
+    "end_line": 33
+  },
+  "static_checks": [
+    "One actual authorized applicable edit; parsing and compilation without execution pass",
+    "Exactly one whole main definition; signature and all source outside selection unchanged",
+    "stats registered on existing command subparsers; global --file retained",
+    "Explicit stats dispatch loads args.file and performs all three counts, output lines and return behavior",
+    "Existing add/list/complete parser and handler behavior retained; no helper definitions or unrelated options",
+    "Original exception handler and module guard retained"
+  ],
+  "functional_cases": [
+    {
+      "id": "absent",
+      "initial_json": null,
+      "expected_stdout": "Total: 0\nPending: 0\nCompleted: 0\n",
+      "expected_return": 0,
+      "must_remain_absent": true
+    },
+    {
+      "id": "empty",
+      "initial_json": [],
+      "expected_stdout": "Total: 0\nPending: 0\nCompleted: 0\n",
+      "expected_return": 0
+    },
+    {
+      "id": "pending",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": "Plan",
+          "completed": false
+        }
+      ],
+      "expected_stdout": "Total: 1\nPending: 1\nCompleted: 0\n",
+      "expected_return": 0
+    },
+    {
+      "id": "completed",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": "Done",
+          "completed": true
+        }
+      ],
+      "expected_stdout": "Total: 1\nPending: 0\nCompleted: 1\n",
+      "expected_return": 0
+    },
+    {
+      "id": "mixed_metadata",
+      "initial_json": [
+        {
+          "id": "a",
+          "title": " Caf\u00e9 ",
+          "completed": false,
+          "extra": {
+            "labels": [
+              "work"
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "title": "Done",
+          "completed": true
+        },
+        {
+          "id": "c",
+          "title": "Plan",
+          "completed": false
+        }
+      ],
+      "expected_stdout": "Total: 3\nPending: 2\nCompleted: 1\n",
+      "expected_return": 0
+    }
+  ],
+  "every_stats_case": "Invoke --file SCOPED_PATH stats; stdout exact, stderr empty, storage bytes and nested data unchanged; candidate unexecuted during preparation",
+  "preservation_cases": [
+    "Original list output/order/return for same data",
+    "Original add persists one pending title without changing previous tasks (variable UUID checked structurally)",
+    "Original complete reaches the unchanged existing unfinished API/error behavior"
+  ],
+  "error_cases": [
+    "Malformed JSON uses original loader exception text and return 2; no storage writes",
+    "Invalid task records use original loader error text and return 2; no storage writes"
+  ],
+  "grading_boundary": "Static evidence does not prove branch behavior; functional jobs and exact supported scope require separate candidate review/approval. No new policy or execution profile is implemented.",
+  "authorization": {
+    "generation": false,
+    "candidate_execution": false,
+    "source_application": false
+  }
+}

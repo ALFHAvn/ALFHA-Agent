@@ -1,0 +1,492 @@
+{
+  "status": "trusted_fixed_expectations_not_model_editable",
+  "function": "rename_task",
+  "parameters": [
+    "path",
+    "task_id",
+    "new_title"
+  ],
+  "requirements": {
+    "R1": "Scope exact selected line; preserve all other APIs/imports/CLI/source",
+    "R2": "Same-title success True without saving or byte changes",
+    "R3": "Change only matched title, using supplied trimmed title",
+    "R4": "Persist entire updated list before returning True; propagate save errors",
+    "R5": "Preserve IDs/completed/unrelated/nested fields/order",
+    "R6": "Missing/invalid inputs use existing trusted no-write behavior"
+  },
+  "cases": [
+    {
+      "id": "rename_first",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            "  Updated  "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "Updated",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "rename_completed",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t2",
+            "Done name"
+          ],
+          "expected_stdout": "Renamed: t2\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Done name",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "unicode",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            "  Café 東京  "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "Café 東京",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "inner_whitespace",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            "  Keep   spaces  "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "Keep   spaces",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    },
+    {
+      "id": "same_title",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            " First "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "missing_id",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "absent",
+            "Valid"
+          ],
+          "expected_stdout": "Task not found: absent\n",
+          "expected_return_code": 1,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "missing_file",
+      "initial_storage_utf8": null,
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            "Valid"
+          ],
+          "expected_stdout": "Task not found: t1\n",
+          "expected_return_code": 1,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": null,
+      "expected_storage_exists": false,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "empty_title",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            ""
+          ],
+          "expected_stdout": "A nonempty title is required\n",
+          "expected_return_code": 2,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "blank_title",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            " \t "
+          ],
+          "expected_stdout": "A nonempty title is required\n",
+          "expected_return_code": 2,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": true
+    },
+    {
+      "id": "repeat",
+      "initial_storage_utf8": "[{\"id\":\"t1\",\"title\":\"First\",\"completed\":false,\"metadata\":{\"labels\":[\"keep\"],\"priority\":2}},{\"id\":\"t2\",\"title\":\"Second\",\"completed\":true,\"extra\":[1,{\"keep\":true}]}]\n\n",
+      "calls": [
+        {
+          "args": [
+            "rename",
+            "t1",
+            " Updated "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        },
+        {
+          "args": [
+            "rename",
+            "t1",
+            " Updated "
+          ],
+          "expected_stdout": "Renamed: t1\n",
+          "expected_return_code": 0,
+          "expected_stderr": ""
+        }
+      ],
+      "expected_final_json": [
+        {
+          "id": "t1",
+          "title": "Updated",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_storage_exists": true,
+      "require_unchanged_bytes": false
+    }
+  ],
+  "coverage_limit": "Ten CLI cases/11 CLI calls plus one controlled API save-failure observation proposed. None executed. Actual supported job/call scope must be separately reviewed after a preserved candidate exists; current restricted profiles do not authorize rename.",
+  "attribution": "Trusted owner supplies validation/search/missing-ID path and CLI; model owns matched-record no-op/update/persistence/success logic only.",
+  "execution_authorized": false,
+  "required_api_checks": [
+    {
+      "id": "save_error_propagates",
+      "initial_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "task_id": "t1",
+      "new_title": "Updated",
+      "controlled_save_failure": {
+        "type": "OSError",
+        "message": "controlled save failure"
+      },
+      "expected_exception_type": "OSError",
+      "expected_exception_message": "controlled save failure",
+      "expected_save_calls": 1,
+      "expected_persisted_json": [
+        {
+          "id": "t1",
+          "title": "First",
+          "completed": false,
+          "metadata": {
+            "labels": [
+              "keep"
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "id": "t2",
+          "title": "Second",
+          "completed": true,
+          "extra": [
+            1,
+            {
+              "keep": true
+            }
+          ]
+        }
+      ],
+      "expected_success_return": false
+    }
+  ]
+}

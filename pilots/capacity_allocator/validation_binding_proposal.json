@@ -1,0 +1,41 @@
+{
+  "status": "offline_binding_proposal_only",
+  "candidate": {
+    "filename": "allocator.py",
+    "snapshot": "evaluations/runs/capacity_allocator_candidate_allocator.py.txt",
+    "sha256": "a5c2912d280fd9c6a2b8a76dc24d4c6ba3d30fb606bcfd8337d81cf5da801385",
+    "report_sha256": "4f17de9dd7ab5979e0eaa3f5576b011768ad209945a38dc2cd5a24f40875e99b"
+  },
+  "acceptance_path": "pilots/capacity_allocator/acceptance.json",
+  "acceptance_sha256": "eec00b7f8a06a9ed1ae4415c6959b127f28df879a4111cd857751bb3a7c93728",
+  "function": "allocate_capacity",
+  "parameters": [
+    "capacities",
+    "demand"
+  ],
+  "proposed_scope": {
+    "docker_jobs": 1,
+    "vectors": 12,
+    "calls_per_vector": 2,
+    "maximum_candidate_calls": 24,
+    "fresh_mandatory_isolation_probes": 11
+  },
+  "authority": {
+    "offline_profile_implementation_approved": false,
+    "candidate_execution_approved": false,
+    "source_application_approved": false
+  },
+  "unchanged_dependencies": {
+    "evaluations/functional_harness.py": "7d8e8d07d6dd900f69fda1dcade4f543894aeecb081343b5a47705cf0026ca09",
+    "evaluations/functional_worker.py": "cc373e1798f44595be832b71abf9d76c672fea1c7ea64838c0b1f95b65ef9724",
+    "evaluations/functional_validation.py": "7e09a2e11ec8d4acc178b4f7b59d5dd2b01b2b339c7ad064945343a73ea0f3fa",
+    "evaluations/string_policy.py": "53b5d177ff73a1f5ffcf5029f1d7db91299a62c44e1049e8f44bd78715dd2ac1",
+    "evaluations/task_summary_profile.py": "d357cd1b31fd0d759ff00b0cef0ce642aaecbda76c39777d50ce53ddfbee1611",
+    "evaluations/task_summary_worker.py": "8a8308c14d12dcb8ee697399000234b7561e2b0ce86e25e6d91af4f527809a14",
+    "evaluations/task_manager_cli_profile.py": "e3b17c52be026831487c5a1dcbd5455969c5934e77bd3d4d2684bbdfb2ed1ecf",
+    "evaluations/docker_transport.py": "7fb2a285d888a156a9b099b8fc2efc0344caa98bbc3260bc5b223af6213eec05",
+    "evaluations/execution_backend.py": "d468ce1c8048d35285f482d700847db6deb58599d4b5469ba51e7051c3b9e8a4",
+    "evaluations/execution_image.json": "e29bfc539b2c57c433248a323aed4bc40576998817afc0bc95867e7dad0f725f"
+  },
+  "notes": "Dependency hashes are review provenance only, not a new execution permit or frozen runnable job. Actual program/profile identities must be frozen after separately approved offline implementation."
+}

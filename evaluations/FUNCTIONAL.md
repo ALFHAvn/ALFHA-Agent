@@ -87,7 +87,7 @@ functional benchmark has run; no functional success rate may be claimed.
 
 Run all regression tests:
 
-    .venv\Scripts\python.exe -m unittest -v test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation
+    .venv\Scripts\python.exe -m unittest -v test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation
 
 Step 27 validation: all 45 tests passed (25 existing plus 20 new). The static CLI
 also completed: five starters parsed, zero functional tests executed, no functional

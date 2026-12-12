@@ -90,7 +90,7 @@ blocked and superseded reports are retained, not counted as passing checks.
 
 ## Tests and limits of evidence
 
-    .venv\Scripts\python.exe -m unittest -v test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend test_docker_transport
+    .venv\Scripts\python.exe -m unittest -v test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend tests.test_docker_transport
 
 Transport unit tests cover unsafe flags, remote endpoints, missing resource/image
 controls, policy mismatches before start, create/attach failures, cleanup failure,

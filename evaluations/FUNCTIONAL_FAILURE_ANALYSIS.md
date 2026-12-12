@@ -183,4 +183,4 @@ unresolved; this analysis supplies no new evidence about its cause.
 
 Full regression command:
 
-    .venv\Scripts\python.exe -m unittest -q test_agent test_evaluation_controller test_benchmark_reporting test_functional_evaluation test_execution_backend test_docker_transport test_functional_worker test_functional_benchmark test_runtime_diagnosis
+    .venv\Scripts\python.exe -m unittest -q test_agent tests.test_evaluation_controller tests.test_benchmark_reporting tests.test_functional_evaluation tests.test_execution_backend tests.test_docker_transport tests.test_functional_worker tests.test_functional_benchmark tests.test_runtime_diagnosis

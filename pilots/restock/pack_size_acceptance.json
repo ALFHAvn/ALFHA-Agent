@@ -1,0 +1,388 @@
+{
+  "status": "fixed_independent_acceptance_not_execution_authority",
+  "function": "plan_restock",
+  "parameters": [
+    "items"
+  ],
+  "prior_acceptance_sha256": "5ca85af77773dce48d9d76170f7f419b2bfbc2494d971fee9abf835cfa26eff6",
+  "static_requirements": [
+    "Only original restock.py line 7 may be replaced",
+    "Original function signature, later accumulation and return, and README preserved",
+    "Parse and compile without execution"
+  ],
+  "functional_requirements": [
+    "All eight original vectors unchanged",
+    "Pack-size quantities round up using exact integer arithmetic",
+    "Typed output matches each expected value and order",
+    "Original inputs and nested metadata unchanged and output containers fresh"
+  ],
+  "tests": [
+    {
+      "id": "empty",
+      "args": [
+        []
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "sufficient",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 6,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "exact",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 4,
+            "target": 4,
+            "unit_cents": 99
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "one",
+      "args": [
+        [
+          {
+            "sku": " A \u6771\u4eac ",
+            "stock": 2,
+            "target": 5,
+            "unit_cents": 17
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": " A \u6771\u4eac ",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 51
+      }
+    },
+    {
+      "id": "mixed",
+      "args": [
+        [
+          {
+            "sku": "B",
+            "stock": 0,
+            "target": 2,
+            "unit_cents": 11,
+            "metadata": {
+              "keep": [
+                1
+              ]
+            }
+          },
+          {
+            "sku": "skip",
+            "stock": 9,
+            "target": 2,
+            "unit_cents": 100
+          },
+          {
+            "sku": "A",
+            "stock": 1,
+            "target": 4,
+            "unit_cents": 7
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "B",
+            "units": 2
+          },
+          {
+            "sku": "A",
+            "units": 3
+          }
+        ],
+        "total_units": 5,
+        "cost_cents": 43
+      }
+    },
+    {
+      "id": "duplicate_sku",
+      "args": [
+        [
+          {
+            "sku": "x",
+            "stock": 1,
+            "target": 3,
+            "unit_cents": 5
+          },
+          {
+            "sku": "x",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 9
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "x",
+            "units": 2
+          },
+          {
+            "sku": "x",
+            "units": 1
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 19
+      }
+    },
+    {
+      "id": "zero_cost",
+      "args": [
+        [
+          {
+            "sku": "",
+            "stock": 0,
+            "target": 3,
+            "unit_cents": 0
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "",
+            "units": 3
+          }
+        ],
+        "total_units": 3,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "zero_target",
+      "args": [
+        [
+          {
+            "sku": "z",
+            "stock": 0,
+            "target": 0,
+            "unit_cents": 80
+          },
+          {
+            "sku": "v",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 6
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "v",
+            "units": 1
+          }
+        ],
+        "total_units": 1,
+        "cost_cents": 6
+      }
+    },
+    {
+      "id": "pack_round_up",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 5,
+            "target": 8,
+            "unit_cents": 7,
+            "pack_size": 4
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "A",
+            "units": 4
+          }
+        ],
+        "total_units": 4,
+        "cost_cents": 28
+      }
+    },
+    {
+      "id": "pack_exact_multiple",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 3,
+            "target": 9,
+            "unit_cents": 5,
+            "pack_size": 3
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "A",
+            "units": 6
+          }
+        ],
+        "total_units": 6,
+        "cost_cents": 30
+      }
+    },
+    {
+      "id": "pack_sufficient",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 8,
+            "target": 8,
+            "unit_cents": 9,
+            "pack_size": 12
+          },
+          {
+            "sku": "B",
+            "stock": 9,
+            "target": 8,
+            "unit_cents": 9,
+            "pack_size": 12
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [],
+        "total_units": 0,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "pack_zero_cost",
+      "args": [
+        [
+          {
+            "sku": "A",
+            "stock": 0,
+            "target": 1,
+            "unit_cents": 0,
+            "pack_size": 6
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "A",
+            "units": 6
+          }
+        ],
+        "total_units": 6,
+        "cost_cents": 0
+      }
+    },
+    {
+      "id": "pack_mixed_duplicates",
+      "args": [
+        [
+          {
+            "sku": "X",
+            "stock": 0,
+            "target": 3,
+            "unit_cents": 5,
+            "pack_size": 2,
+            "metadata": {
+              "supplier": [
+                "A"
+              ]
+            }
+          },
+          {
+            "sku": "skip",
+            "stock": 9,
+            "target": 1,
+            "unit_cents": 99,
+            "pack_size": 4
+          },
+          {
+            "sku": "X",
+            "stock": 1,
+            "target": 3,
+            "unit_cents": 3
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "X",
+            "units": 4
+          },
+          {
+            "sku": "X",
+            "units": 2
+          }
+        ],
+        "total_units": 6,
+        "cost_cents": 26
+      }
+    },
+    {
+      "id": "pack_large_integer",
+      "args": [
+        [
+          {
+            "sku": "large",
+            "stock": 0,
+            "target": 9007199254740993,
+            "unit_cents": 1,
+            "pack_size": 2
+          }
+        ]
+      ],
+      "expected": {
+        "shortages": [
+          {
+            "sku": "large",
+            "units": 9007199254740994
+          }
+        ],
+        "total_units": 9007199254740994,
+        "cost_cents": 9007199254740994
+      }
+    }
+  ]
+}

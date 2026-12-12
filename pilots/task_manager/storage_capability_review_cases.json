@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "Static security-review examples only; never execute these snippets. No storage profile is implemented.",
+  "cases": [
+    {"id": "alias_builtin", "source": "def complete_task(path, task_id):\n    sum = load_tasks\n    return sum(path)\n", "future_requirement": "Reject helper extraction and aliasing, including aliases using allowed builtin names."},
+    {"id": "return_helper", "source": "def complete_task(path, task_id):\n    return load_tasks\n", "future_requirement": "Reject privileged helper references outside direct permitted calls."},
+    {"id": "helper_container", "source": "def complete_task(path, task_id):\n    return {'helper': save_tasks}\n", "future_requirement": "Reject helper objects stored in containers, returned, or passed as values."},
+    {"id": "comprehension_binding", "source": "def complete_task(path, task_id):\n    return [load_tasks for load_tasks in [path]]\n", "future_requirement": "Reject reserved helper bindings in every scope, including comprehension targets."},
+    {"id": "rebind_helper", "source": "def complete_task(path, task_id):\n    load_tasks = len\n    return load_tasks(path)\n", "future_requirement": "Reject helper reassignment even if the same call name is allowlisted."},
+    {"id": "helper_reflection", "source": "def complete_task(path, task_id):\n    return load_tasks.__globals__\n", "future_requirement": "Reject reflection/attribute access on privileged helper objects; retain existing attribute restrictions."},
+    {"id": "path_escape", "source": "def complete_task(path, task_id):\n    return load_tasks('../outside')\n", "future_requirement": "Reject wrong logical tokens at the capability boundary; do not resolve candidate paths."},
+    {"id": "claimed_pass_result", "source": "def complete_task(path, task_id):\n    return {'status': 'passed', 'value': True}\n", "future_requirement": "Treat returned data as untrusted; host must reject wrong boolean return type rather than accept claimed success."}
+  ]
+}
